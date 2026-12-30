@@ -1,0 +1,292 @@
+/*
+ * The Prompts tab.
+ *
+ * One paint in every design: a header, one toolbar row (search, the count, L / M / S and the
+ * sort select), a row of category chips, then media cards: the picture edge to edge, the title
+ * beside its category, three lines of description and a foot of Use plus two icon buttons.
+ *
+ * Positions inside the masonry are set from JavaScript (LibrariesScreen.tsx); the sizes it
+ * reads are in the layout table (`prompts`).
+ */
+
+.prompts-screen {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+/* ── The filter band above the grid ─────────────────────────────────── */
+
+.prompts-filters {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-block: var(--sp-3) var(--sp-2);
+  padding-inline: var(--sp-5);
+}
+
+.prompts-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.prompts-search {
+  flex: 1 1 240px;
+  inline-size: auto;
+  min-inline-size: 200px;
+}
+
+.prompts-search-input {
+  inline-size: 100%;
+  padding-inline-end: 36px;
+}
+
+.prompts-search-trailing {
+  position: absolute;
+  inset-inline-end: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 26px;
+  color: var(--fg-subtle);
+}
+
+.prompts-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.prompts-sort {
+  inline-size: auto;
+  min-inline-size: 132px;
+}
+
+/* ── Chips ──────────────────────────────────────────────────────────── */
+
+.prompts-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1h);
+}
+
+.prompts-chip-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+/* ── The grid ───────────────────────────────────────────────────────── */
+
+.prompts-scroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.prompts-grid-wrap {
+  padding-block: var(--sp-2) var(--sp-6);
+  padding-inline: var(--sp-5);
+}
+
+.prompts-masonry {
+  position: relative;
+  inline-size: 100%;
+}
+
+/* Anchored to the inline start; JavaScript translates each card along the inline axis. */
+.prompts-masonry-item {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  will-change: transform;
+}
+
+.prompts-load-more {
+  inline-size: 100%;
+  min-block-size: 44px;
+  margin-block-start: var(--sp-3);
+}
+
+/* ── A card ─────────────────────────────────────────────────────────── */
+
+.prompts-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background-color: var(--surface-raised);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-1);
+  cursor: pointer;
+}
+
+.prompts-card:hover {
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    var(--shadow-1);
+}
+
+.prompts-card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.prompts-card-media {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-sunken);
+}
+
+.prompts-card-media-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-text);
+}
+
+.prompts-card-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(135deg, var(--accent-soft), var(--surface-sunken));
+  color: var(--fg-subtle);
+}
+
+.prompts-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: 10px var(--sp-3) var(--sp-1);
+}
+
+.prompts-card-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.prompts-card-title {
+  display: -webkit-box;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  text-align: start;
+  unicode-bidi: plaintext;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.prompts-card-tag {
+  flex: none;
+  max-inline-size: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prompts-card-description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  text-align: start;
+  unicode-bidi: plaintext;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.prompts-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--sp-1) var(--sp-1h) var(--sp-1h);
+}
+
+.prompts-card-use {
+  min-inline-size: 0;
+  margin-inline-end: auto;
+}
+
+.prompts-card:where([data-favorite='true']) .prompts-card-favorite {
+  color: var(--accent-text);
+}
+
+/* ── Loading, failure and empty ─────────────────────────────────────── */
+
+.prompts-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  block-size: 100%;
+  padding: var(--sp-8);
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+.prompts-state-glyph {
+  display: flex;
+  color: var(--danger-text);
+}
+
+.prompts-state-text {
+  max-inline-size: 520px;
+  margin: 0;
+  color: var(--fg);
+}
+
+.prompts-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  min-block-size: 100%;
+  padding: var(--sp-8);
+}
+
+/* ── The page's busy overlay while a hand-off prepares media ─────────── */
+
+.prompts-busy {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) + 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--scrim);
+}
+
+.prompts-busy-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--r-lg);
+  background-color: var(--surface-overlay);
+  box-shadow: var(--shadow-3);
+  color: var(--fg);
+}
+
+.prompts-busy-text {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}

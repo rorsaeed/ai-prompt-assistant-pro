@@ -1,0 +1,683 @@
+/*
+ * The history lists: the panel's head, the new-session controls, search, the
+ * date groups, the rows of both views (folders and recent), the folder rows, the root drop
+ * band and the selection bar, for Chat, Image Studio and Video Studio.
+ *
+ * One component tree (history/*.tsx), two paints. Per-design rules sit under:
+ * where(html[data-design=…]) so they weigh one class.
+ * Signal: the block under the sidebar's navigation, an 11px eyebrow head with 24px icon
+ * buttons, a 26px split "New Chat", a 28px search, sentence-case group labels, 30px rows in
+ * --fg-muted that take --state-hover on hover and --state-selected when current, the pin and
+ * "more" actions at the row's end, and folder children under a 1px guide line.
+ * Workbench: the history card, a 48px head with a 13px title and 28px
+ * icon buttons, a 32px search, uppercase group labels, 7px-padded rows whose date sits on the
+ * same line, --accent-softer when current, folders without a twisty.
+ *
+ * Hover lives here, not in React state: the actions appear on:hover and on:focus-within,
+ * so a keyboard user reaches them by Tab exactly as a pointer user does by hovering.
+ * Indentation, the drop highlight and density are attributes and logical properties; the
+ * components compute no pixel size.
+ */
+
+/* ── Panel and head ───────────────────────────────────────────────────── */
+
+.history-panel {
+  display: flex;
+  block-size: 100%;
+  min-block-size: 0;
+  flex-direction: column;
+  color: var(--fg);
+}
+
+.history-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.history-heading {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(html[data-design='signal']) .history-head {
+  gap: 2px;
+  block-size: 26px;
+  padding-inline-start: var(--sp-2);
+}
+
+:where(html[data-design='signal']) .history-heading {
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+:where(html[data-design='workbench']) .history-head {
+  gap: var(--sp-1);
+  min-block-size: 48px;
+  padding-block: var(--sp-2);
+  padding-inline: 12px var(--sp-2);
+}
+
+:where(html[data-design='workbench']) .history-heading {
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+/* The head's glyphs: 14px in Signal's 24px buttons, 16px in Workbench's 28px ones. */
+:where(html[data-design='signal']) .history-panel .kit-icon-btn svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+:where(html[data-design='workbench']) .history-panel .kit-icon-btn svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+/* ── New session and search ───────────────────────────────────────────── */
+
+.history-tools {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+}
+
+:where(html[data-design='signal']) .history-tools {
+  gap: 6px;
+  padding-block: 6px var(--sp-1);
+}
+
+:where(html[data-design='workbench']) .history-tools {
+  gap: var(--sp-1);
+  padding-block: 0 var(--sp-2);
+  padding-inline: var(--sp-2);
+}
+
+.history-new {
+  display: flex;
+  inline-size: 100%;
+}
+
+.history-new > .kit-split {
+  inline-size: 100%;
+}
+
+.history-new .kit-split-main,
+.history-new-block {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+
+.history-new .kit-split-main svg,
+.history-new-block svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.history-new-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+}
+
+.history-search .kit-field-wrap {
+  flex: 1 1 auto;
+}
+
+.history-search .kit-field {
+  padding-inline-end: 30px;
+}
+
+/* The native clear glyph of a search field would duplicate the kit's Clear button. */
+.history-search .kit-field::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.history-search-clear {
+  position: absolute;
+  inset-inline-end: 2px;
+}
+
+:where(html[data-design='signal']) .history-search .kit-field {
+  min-block-size: 28px;
+  block-size: 28px;
+}
+
+:where(html[data-design='workbench']) .history-search .kit-field {
+  min-block-size: 32px;
+  block-size: 32px;
+  background-color: var(--surface-muted);
+}
+
+:where(html[data-design='workbench']) .history-search .kit-field:focus {
+  background-color: var(--surface);
+}
+
+.history-search .kit-field-leading svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+:where(html[data-design='workbench']) .history-search .kit-field-leading svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+/* ── The scrolling list ───────────────────────────────────────────────── */
+
+.history-scroll {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+:where(html[data-design='workbench']) .history-scroll {
+  padding-inline: var(--sp-2);
+  padding-block-end: var(--sp-2);
+}
+
+.history-loading {
+  display: flex;
+  block-size: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  color: var(--fg-subtle);
+}
+
+.history-empty {
+  margin: 0;
+  color: var(--fg-subtle);
+  text-align: center;
+}
+
+:where(html[data-design='signal']) .history-empty {
+  padding: 18px 10px;
+  font-size: var(--fs-xs);
+}
+
+:where(html[data-design='workbench']) .history-empty {
+  padding: var(--sp-8) var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+.history-recent {
+  display: flex;
+  block-size: 100%;
+  flex-direction: column;
+}
+
+.history-recent > .history-recent-scroll {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-block-end: var(--sp-2);
+}
+
+/* ── Group labels ─────────────────────────────────────────────────────── */
+
+.history-group-label {
+  font-size: var(--fs-2xs);
+}
+
+:where(html[data-design='signal']) .history-group-label {
+  padding: 10px var(--sp-2) var(--sp-1);
+  color: var(--fg-subtle);
+  font-weight: var(--fw-medium);
+}
+
+:where(html[data-design='signal']) .history-group:first-child > .history-group-label {
+  padding-block-start: 2px;
+}
+
+:where(html[data-design='workbench']) .history-group {
+  padding-block-start: var(--sp-2);
+}
+
+:where(html[data-design='workbench']) .history-group-label {
+  padding: var(--sp-1) var(--sp-2);
+  color: var(--fg-subtle);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* ── Rows (sessions, conversations and folders) ───────────────────────── */
+
+.history-row {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sp-2);
+  border-radius: var(--r-md);
+  cursor: default;
+  font-size: var(--fs-sm);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out);
+}
+
+.history-row:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+:where(html[data-design='signal']) .history-row {
+  min-block-size: 30px;
+  padding: 5px var(--sp-2);
+  color: var(--fg-muted);
+}
+
+:where(html[data-design='workbench']) .history-row {
+  padding: 7px var(--sp-2);
+  color: var(--fg-muted);
+  transition-duration: var(--dur-2);
+}
+
+/* Density (the History options menu): comfortable is the default above. */
+:where(html[data-design='signal']) [data-density='compact'] .history-row {
+  min-block-size: 26px;
+  padding-block: 3px;
+}
+
+:where(html[data-design='workbench']) [data-density='compact'] .history-row {
+  padding-block: var(--sp-1);
+}
+
+.history-row:hover,
+.history-row:focus-within {
+  color: var(--fg);
+}
+
+.history-row[data-current='true'] {
+  color: var(--fg);
+}
+
+:where(html[data-design='signal']) .history-row[data-current='true'] {
+  background-color: var(--state-selected);
+}
+
+:where(html[data-design='workbench']) .history-row[data-current='true'] {
+  background-color: var(--accent-softer);
+}
+
+/* A multi-selected row in the recent view, and a row under a drag that would land on it. */
+.history-row[aria-selected='true'],
+.history-row[data-drop='true'] {
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--fg);
+}
+
+/* The state layer of RippleSurface would tint a selected row twice. */
+.history-row:where([aria-selected='true'], [data-drop='true'])::before {
+  opacity: 0;
+}
+
+.history-row-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+}
+
+.history-row-icon svg {
+  inline-size: 15px;
+  block-size: 15px;
+}
+
+:where(html[data-design='workbench']) .history-row-icon svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+:where(html[data-design='workbench']) .history-row[data-current='true'] .history-row-icon {
+  color: var(--accent-text);
+}
+
+.history-row-selected-glyph {
+  color: var(--accent-text);
+}
+
+/* The drag handle: faint at rest, a level stronger on hover or focus (no opacity on top). */
+.history-row-grip {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--fg-faint);
+  transition: color var(--dur-1) var(--ease-out);
+}
+
+.history-row-grip svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.history-row:is(:hover, :focus-within) .history-row-grip {
+  color: var(--fg-subtle);
+}
+
+.history-row-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.history-row-title {
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-row[data-current='true'] .history-row-title {
+  font-weight: var(--fw-semibold);
+}
+
+.history-row-meta {
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(html[data-design='signal']) .history-row-meta {
+  margin-block-start: 1px;
+}
+
+/* On a tinted row --fg-subtle falls under AA at 11px; the secondary text steps up a level. */
+.history-row:is([data-current='true'], [aria-selected='true'], [data-drop='true']) :is(.history-row-meta, .history-count) {
+  color: var(--fg-muted);
+}
+
+/* Workbench sets a tree row's date beside its title, in the trailing column. */
+:where(html[data-design='workbench']) .history-row-text[data-meta='inline'] {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+:where(html[data-design='workbench']) .history-row-text[data-meta='inline'] .history-row-title {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+:where(html[data-design='workbench']) .history-row-text[data-meta='inline'] .history-row-meta {
+  flex-shrink: 0;
+}
+
+.history-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  padding-block-start: 3px;
+}
+
+.history-mark {
+  border-radius: 2px;
+  background-color: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent-line);
+  color: var(--fg);
+}
+
+/* ── Row actions: pin and "more" ──────────────────────────────────────── */
+
+.history-row-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  margin-inline-end: -4px;
+}
+
+/* Hidden at rest, shown on hover, on keyboard focus inside the row, while the row is the
+   open one and while its menu is open. Opacity, not display, so Tab still reaches them. */
+.history-row-action {
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.history-row:is(:hover, :focus-within, [data-current='true']) .history-row-action,
+.history-row-action:is(:focus-visible, [aria-expanded='true']),
+.history-row-action[data-pinned='true'] {
+  opacity: 1;
+}
+
+/* A pinned row keeps its pin visible, in the accent, so what is pinned shows at a glance. */
+.history-row-action[data-pinned='true'] {
+  color: var(--accent-text);
+}
+
+:where(html[data-design='signal']) .history-row .kit-icon-btn svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+:where(html[data-design='workbench']) .history-row .kit-icon-btn svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+/* Under a pointer that cannot hover (touch), the actions are always there. */
+@media (hover: none) {
+  .history-row-action {
+    opacity: 1;
+  }
+}
+
+/* ── Folders ──────────────────────────────────────────────────────────── */
+
+.history-folder {
+  font-weight: var(--fw-medium);
+}
+
+.history-twisty {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+  transition: rotate var(--dur-2) var(--ease-out);
+}
+
+.history-twisty svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.history-folder[aria-expanded='true'] .history-twisty {
+  rotate: 90deg;
+}
+
+[dir='rtl'] .history-folder[aria-expanded='true'] .history-twisty {
+  rotate: -90deg;
+}
+
+/* Workbench draws folders without a twisty. */
+:where(html[data-design='workbench']) .history-twisty {
+  display: none;
+}
+
+.history-folder-glyph {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--accent-text);
+}
+
+.history-folder-glyph svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.history-folder-name {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-count {
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-regular);
+}
+
+/* A folder's children: Signal hangs them under a guide line, Workbench indents them. */
+:where(html[data-design='signal']) .history-children {
+  margin-inline-start: 14px;
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid var(--line);
+}
+
+:where(html[data-design='workbench']) .history-children {
+  padding-inline-start: 12px;
+}
+
+/* ── The root drop band ───────────────────────────────────────────────── */
+
+.history-root-drop {
+  display: flex;
+  block-size: 4px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--r-md);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  transition:
+    block-size var(--dur-2) var(--ease-out),
+    margin var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out);
+}
+
+.history-root-drop[data-active='true'] {
+  block-size: 34px;
+  margin-block-end: var(--sp-1);
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.history-root-drop svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+/* ── The selection bar ────────────────────────────────────────────────── */
+
+.history-selbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-block-start: var(--sp-1);
+  padding-block: 2px;
+  padding-inline: var(--sp-2) 2px;
+  border-radius: var(--r-md);
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.history-selbar-count {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-selbar .kit-icon-btn {
+  color: var(--accent-text);
+}
+
+.history-danger,
+.history-selbar .kit-icon-btn.history-danger {
+  color: var(--danger-text);
+}
+
+/* ── The Move dialog's folder tree ────────────────────────────────────── */
+
+.history-move-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-block-start: var(--sp-3);
+}
+
+.history-move-option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.history-move-option .history-folder-glyph svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.history-move-option[data-checked='true'] .kit-check-text {
+  font-weight: var(--fw-semibold);
+}
+
+.history-move-children {
+  padding-inline-start: var(--sp-5);
+}
+
+.history-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.history-field-label > span {
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.history-field-error {
+  margin: var(--sp-1) 0 0;
+  color: var(--danger-text);
+  font-size: var(--fs-xs);
+}
+
+.history-dialog-text {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-row,
+  .history-row-action,
+  .history-row-grip,
+  .history-twisty,
+  .history-root-drop {
+    transition-duration: 0ms;
+  }
+}

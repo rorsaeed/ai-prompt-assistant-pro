@@ -1,0 +1,207 @@
+/*
+ * SVG Studio (Signal's in every design).
+ *
+ * A single column of panels at the reading width, each a head row (pen, prompt, Animated
+ * badge, icon actions) over a checkerboard stage (
+ * screens.css:271-275), and a dock with a row of suggestions over the frame.
+ *
+ * The stage's checkerboard here and the one the preview frame paints (svgStageBackground in
+ * SvgPreviewFrame.tsx) are the same pattern from the same tokens. The stage's padding is one
+ * whole period of the pattern, so the two line up where the frame meets the padding.
+ */
+
+/* ── Feed ────────────────────────────────────────────────────────────── */
+
+.svg-feed {
+  container: svg-feed / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+  max-inline-size: var(--reading-w);
+  margin-inline: auto;
+}
+
+/* ── A result ────────────────────────────────────────────────────────── */
+
+.svg-card {
+  display: grid;
+  min-inline-size: 0;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'head actions'
+    'stage stage';
+  border-radius: var(--r-lg);
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.svg-card-head {
+  display: flex;
+  grid-area: head;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+  min-block-size: 40px;
+  padding-block: var(--sp-1h);
+  padding-inline: 14px var(--sp-2);
+  border-block-end: 1px solid var(--line);
+}
+
+.svg-card-glyph {
+  display: inline-flex;
+  flex: none;
+  color: var(--fg-muted);
+}
+
+.svg-card-prompt {
+  min-inline-size: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--fw-semibold);
+}
+
+.svg-card-badge {
+  flex: none;
+}
+
+/* The actions: an icon row at the end of the head. */
+.svg-card-actions {
+  display: flex;
+  grid-area: actions;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 0 var(--sp-2);
+  border-block-end: 1px solid var(--line);
+}
+
+/* ── The stage ───────────────────────────────────────────────────────── */
+
+.svg-card-stage {
+  position: relative;
+  grid-area: stage;
+  min-inline-size: 0;
+  background:
+    repeating-conic-gradient(var(--state-hover) 0 25%, transparent 0 50%) 0 0 / 18px 18px,
+    var(--surface-sunken);
+}
+
+/* `SizedBox(height: 400)` for an animated result (`:1321-1323`). */
+.svg-card-stage[data-mode='animated'] {
+  block-size: 400px;
+}
+
+/* A static result is fitted into a padded stage (`:1333-1342`). */
+.svg-card-stage[data-mode='static'] {
+  block-size: 320px;
+  padding: 18px;
+}
+
+/* ── Runtime missing ─────────────────────────────────────────────────── */
+
+.svg-card-unavailable {
+  display: flex;
+  grid-area: stage;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-block-size: 200px;
+  padding: var(--sp-4);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  text-align: center;
+}
+
+.svg-card-unavailable-glyph {
+  display: inline-flex;
+}
+
+.svg-card-unavailable-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.svg-card-unavailable-text {
+  max-inline-size: 42ch;
+  font-size: var(--fs-xs);
+}
+
+/* ── Composer ────────────────────────────────────────────────────────── */
+
+/* The suggestions over the frame: the "Try" row (.cmp-suggest). */
+.svg-suggest {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+  padding-block: 0 var(--sp-2);
+}
+
+.svg-suggest-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+}
+
+.svg-suggest-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--sp-1h);
+  min-inline-size: 0;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.svg-suggest-scroll > * {
+  flex: none;
+}
+
+/* The provider and model a run will use: an indicator, not a picker. */
+.svg-model {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  min-inline-size: 0;
+  max-inline-size: 260px;
+  border-radius: var(--r-full);
+  color: var(--fg);
+  font-size: var(--fs-xs);
+  block-size: 32px;
+  padding-block: 0;
+  padding-inline: 6px var(--sp-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.svg-model-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: var(--r-xs);
+  background: var(--state-active);
+  color: var(--fg);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+}
+
+.svg-model-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+.svg-mode .kit-segment {
+  gap: var(--sp-1);
+}

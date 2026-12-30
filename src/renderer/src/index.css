@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /*
+   * First-paint seeds, for the frames before ThemeProvider sets
+   * every resolved colour inline. Each block is its design's `signature` theme
+   * in the system's mode, which is what a default installation resolves to, so
+   * the first frame and the resolved one agree; `theme.test.ts` proves these
+   * equal the resolver's values. MAIN paints the window background with the
+   * stored design's --surface-app for the stored mode, so an explicit light or
+   * dark choice does not flash a foreign colour either.
+   */
+  :root,
+  :root[data-design='signal'] {
+    --surface-app: #0b0c10;
+    --surface: #131519;
+    --fg: #f9f9fa;
+    --accent: #b2f340;
+    --accent-text: #b9f55a;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root,
+    :root[data-design='signal'] {
+      --surface-app: #eeede8;
+      --surface: #fcfbf9;
+      --fg: #0a0c0f;
+      --accent: #aced37;
+      --accent-text: #3f6600;
+    }
+  }
+
+  :root[data-design='workbench'] {
+    --surface-app: #0c0d10;
+    --surface: #191b20;
+    --fg: #f6f6f8;
+    --accent: #8492ff;
+    --accent-text: #a9b3ff;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root[data-design='workbench'] {
+      --surface-app: #f4f4f1;
+      --surface: #fafaf8;
+      --fg: #0b0c0e;
+      --accent: #3446d6;
+      --accent-text: #2f40cc;
+    }
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    /* F-10: Windows system families by name; nothing is bundled. The stack,
+       size and leading are the active design's (design-tokens.css). */
+    font-family: var(--font-ui);
+    font-weight: var(--fw-regular);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* 6px thumb at 30% of the secondary text colour (--fg-muted). */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--fg-muted) 30%, transparent);
+    border-radius: 8px;
+  }
+
+  input,
+  textarea,
+  [contenteditable='true'],
+  .selectable {
+    user-select: text;
+  }
+}
+
+@layer components {
+  /* Windows custom title bar drag regions. */
+  .drag-region {
+    -webkit-app-region: drag;
+  }
+  .no-drag {
+    -webkit-app-region: no-drag;
+  }
+
+  /*
+   * The host of the shared hover and press feedback (components/Ripple.tsx). The
+   * feedback itself is the motion-hover / motion-press presets in theme/motion.css;
+   * the clipping stays so no caller's layout changes with it.
+   */
+  .ripple-host {
+    position: relative;
+    overflow: hidden;
+  }
+}
+
+/* An icon whose meaning is horizontal (chevrons, arrows, undo / redo, panel toggles) mirrors
+   under a right-to-left direction. The independent
+   `scale` property composes with any transform a caller puts on the icon. */
+svg[data-icon-flip]:dir(rtl) {
+  scale: -1 1;
+}

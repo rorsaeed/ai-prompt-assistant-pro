@@ -1,0 +1,9 @@
+[
+  "src/renderer/src/components/history/HistoryPanel.tsx",
+  "src/renderer/src/components/icon-glyphs/design-icon.tsx",
+  "src/renderer/src/components/shell/AppShell.tsx",
+  "src/renderer/src/components/shell/NavPane.tsx",
+  "src/renderer/src/components/shell/TitleBar.tsx",
+  "src/renderer/src/components/sidebar/Sidebar.tsx",
+  "src/renderer/src/theme/layout.ts"
+]

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SVG preview</title>
+    <!--
+      The isolation boundary for model-generated SVG.
+
+      The Flutter original hands `${widget.svgContent}` straight to WebView2 with
+      no sanitisation; 
+      the XSS/SSRF surface that creates. this app resolves it — render
+      untrusted SVG safely — and this document is half of the answer. The other
+      half is `@shared/svg-sanitize`, which MAIN applies before the string ever
+      crosses the bridge.
+
+      This frame is loaded with `sandbox="allow-scripts"`, so it runs in an
+      opaque origin: it cannot touch the app document, its storage, or its
+      cookies, and `postMessage` is the only channel out. The policy below then
+      removes everything the SVG contract
+      does not need:
+
+        default-src 'none'   nothing loads by default
+        script-src  nonce    only the bootstrap below; a `<script>` arriving in
+                             the SVG cannot run (innerHTML never executes one)
+                             and an `on*=` handler is blocked outright
+        img-src     data:/blob:  inline `<image>` data and the frame's own
+                             serialisation blob; no network, no file
+        style-src   inline   `<style>` blocks and `@keyframes` are the whole
+                             point of Animated mode
+        connect-src 'none'   no exfiltration path even if something did run
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'nonce-apasvgframe'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body,
+      #host {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: transparent;
+      }
+      /*
+        `_AnimatedSvgPreview`'s wrapper.
+        The 5 % inset is visible, so it is kept verbatim for animated results.
+      */
+      body.animated svg {
+        max-width: 95%;
+        max-height: 95%;
+        object-fit: contain;
+      }
+      /*
+        Static results are `BoxFit.contain` inside a `Center` in a 16 px-padded
+        container (`:1333-1346`); the padding lives on the host element in the
+        app document, so the frame only carries the fit.
+      */
+      body.static svg {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body class="static">
+    <div id="host"></div>
+    <!--
+      The port of the two capture scripts at svg_generation_screen.dart:720-789.
+
+      WebView2's `executeScript()` does not await promises, so the Dart fires an
+      async IIFE that writes to a window global and then polls it. `postMessage`
+      has no such limitation, so the poll collapses into a reply — but the
+      capture algorithm itself, including the CSS-animation scrubbing and the
+      two-nested-rAF settle, is reproduced step for step. In particular it still
+      only understands **CSS** animations: SMIL is invisible to
+      `getComputedStyle`, so a SMIL-animated SVG falls back to the 3.0 s default
+      duration and exports as effectively static, exactly as the original does
+      (risk 17).
+
+      Written inline rather than as a bundled module because a sandboxed,
+      opaque-origin document cannot resolve `'self'` for a subresource; the nonce
+      is what admits this one script and nothing else.
+    -->
+    <script nonce="apasvgframe">
+      (function () {
+        'use strict'
+
+        var host = document.getElementById('host')
+
+        function post(message) {
+          // The frame's origin is opaque, so '*' is the only usable target. The
+          // app side authenticates replies by comparing `event.source` against
+          // its own `iframe.contentWindow`.
+          if (window.parent !== window) window.parent.postMessage(message, '*')
+        }
+
+        function fail(id, message) {
+          post({ type: 'apa-svg:error', id: id, message: String(message) })
+        }
+
+        /** Serialise the live SVG and rasterise it at `scale`× its viewBox. */
+        function rasterize(svgEl, width, height) {
+          return new Promise(function (resolve, reject) {
+            var svgStr = new XMLSerializer().serializeToString(svgEl)
+            var blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' })
+            var url = URL.createObjectURL(blob)
+            var canvas = document.createElement('canvas')
+            canvas.width = width
+            canvas.height = height
+            var ctx = canvas.getContext('2d')
+            var imgEl = new Image()
+            imgEl.onload = function () {
+              try {
+                ctx.drawImage(imgEl, 0, 0, width, height)
+                URL.revokeObjectURL(url)
+                resolve(canvas.toDataURL('image/png').split(',')[1])
+              } catch (error) {
+                URL.revokeObjectURL(url)
+                reject(error)
+              }
+            }
+            imgEl.onerror = function () {
+              URL.revokeObjectURL(url)
+              reject(new Error('Failed to rasterize SVG'))
+            }
+            imgEl.src = url
+          })
+        }
+
+        /** `_jsStartPngCapture`. */
+        function capturePng(id) {
+          var svgEl = document.querySelector('svg')
+          if (!svgEl) {
+            fail(id, 'No SVG found')
+            return
+          }
+          var vb = svgEl.viewBox.baseVal
+          // `svgEl.offsetWidth` is undefined on an SVG element, so the ladder
+          // effectively reads "viewBox, else 512". Kept as written.
+          var W = Math.round((vb.width || svgEl.offsetWidth || 512) * 2)
+          var H = Math.round((vb.height || svgEl.offsetHeight || 512) * 2)
+          rasterize(svgEl, W, H).then(
+            function (data) {
+              post({ type: 'apa-svg:png', id: id, data: data })
+            },
+            function (error) {
+              fail(id, error)
+            }
+          )
+        }
+
+        /** `_jsStartFrameCapture`. */
+        function captureFrames(id, frameCount) {
+          var svgEl = document.querySelector('svg')
+          if (!svgEl) {
+            fail(id, 'No SVG found')
+            return
+          }
+          var vb = svgEl.viewBox.baseVal
+          var W = vb.width || svgEl.offsetWidth || 512
+          var H = vb.height || svgEl.offsetHeight || 512
+          var SCALE = 2
+          var allEls = Array.prototype.slice.call(svgEl.querySelectorAll('*'))
+          allEls.push(svgEl)
+
+          var maxDur = 0
+          allEls.forEach(function (el) {
+            var d = parseFloat(window.getComputedStyle(el).animationDuration) || 0
+            if (d > maxDur) maxDur = d
+          })
+          if (maxDur < 0.05) maxDur = 3.0
+
+          var frames = []
+          var index = 0
+
+          function restore() {
+            allEls.forEach(function (el) {
+              el.style.animationPlayState = ''
+              el.style.animationDelay = ''
+            })
+          }
+
+          function step() {
+            if (index >= frameCount) {
+              restore()
+              post({ type: 'apa-svg:frames', id: id, frames: frames })
+              return
+            }
+            var t = (index / frameCount) * maxDur
+            allEls.forEach(function (el) {
+              var cs = window.getComputedStyle(el)
+              if (cs.animationName && cs.animationName !== 'none') {
+                el.style.animationPlayState = 'paused'
+                el.style.animationDelay = '-' + t + 's'
+              }
+            })
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                rasterize(svgEl, Math.round(W * SCALE), Math.round(H * SCALE)).then(
+                  function (data) {
+                    frames.push(data)
+                    index += 1
+                    step()
+                  },
+                  function (error) {
+                    restore()
+                    fail(id, error)
+                  }
+                )
+              })
+            })
+          }
+
+          step()
+        }
+
+        window.addEventListener('message', function (event) {
+          if (event.source !== window.parent) return
+          var data = event.data
+          if (!data || typeof data !== 'object') return
+          switch (data.type) {
+            case 'apa-svg:render':
+              document.body.className = data.mode === 'animated' ? 'animated' : 'static'
+              // Set on both: an iframe's canvas takes the root element's
+              // background when it has one, and falls back to the UA's white
+              // only when neither root nor body paints.
+              document.documentElement.style.background = data.background || 'transparent'
+              document.body.style.background = data.background || 'transparent'
+              host.innerHTML = typeof data.svg === 'string' ? data.svg : ''
+              post({ type: 'apa-svg:ready' })
+              return
+            case 'apa-svg:capture-png':
+              capturePng(data.id)
+              return
+            case 'apa-svg:capture-frames':
+              captureFrames(data.id, data.frameCount)
+              return
+            default:
+              return
+          }
+        })
+
+        post({ type: 'apa-svg:boot' })
+      })()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1367 @@
+/*
+ * The shared kit's looks (the measurements).
+ *
+ * main.tsx imports this after theme/motion.css and before index.css. Every selector is kept
+ * at the weight of one class (design and variant conditions sit inside:where), so the
+ * Tailwind utilities a caller passes in className, which index.css emits later, still win.
+ *
+ * One look in every design: the controls and overlays are Signal's shape, and
+ * only the tokens (colour, type, radius, shadow, control height) differ between designs. The
+ * one exception is the empty-state tile, which is Workbench's round --accent-soft tile.
+ *
+ * Edges: a control's edge is an inset 1px ring in --kit-edge, over a transparent 1px border
+ * that keeps its outer size fixed whatever the edge colour.
+ *
+ * Hover and press: the buttons and chips are RippleButtons, so motion.css's motion-hover
+ * layer (--state-hover, then --state-active) and motion-press scale already apply. A
+ * variant whose hover is a fill of its own turns that layer off (content: none).
+ *
+ * Colours are contract tokens only. Durations are motion tokens, which reduced motion
+ * shortens centrally (design-tokens.css), so nothing here needs a media query of its own.
+ */
+
+/* ── shared edge and focus ──────────────────────────────────────────────── */
+
+.kit-btn,
+.kit-icon-btn,
+.kit-field,
+.kit-chip,
+.kit-segmented {
+  border: 1px solid transparent;
+}
+
+:is(.kit-btn, .kit-icon-btn, .kit-field, .kit-chip, .kit-segmented) {
+  box-shadow: inset 0 0 0 1px var(--kit-edge, transparent);
+}
+
+/* The focus ring: a 2px --focus-ring outline 2px out, drawn at once. */
+.kit-focus:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Fields show a halo instead of an outline, on any focus, fading in. */
+.kit-focus-field:focus {
+  outline: none;
+  box-shadow: var(--focus-halo);
+}
+
+/* ── buttons ────────────────────────────────────────────────────────────── */
+
+.kit-btn {
+  --kit-edge: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1h);
+  min-height: var(--control-h);
+  padding-block: 0;
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-md);
+  background-color: transparent;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  text-align: center;
+  cursor: default;
+}
+
+.kit-btn:where([data-size='sm']) {
+  min-height: var(--control-h-sm);
+  padding-inline: 9px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+}
+
+.kit-btn:where([data-size='lg']) {
+  min-height: var(--control-h-lg);
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-lg);
+  font-size: var(--fs-md);
+}
+
+.kit-btn:disabled,
+.kit-icon-btn:disabled,
+.kit-chip:disabled,
+.kit-segment:disabled,
+.kit-switch:disabled,
+.kit-field:disabled {
+  /* Still hit-testable, so a disabled control's native title shows on hover. */
+  opacity: 0.45;
+}
+
+/* primary */
+.kit-btn:where([data-variant='primary']) {
+  background-color: var(--accent);
+  color: var(--fg-on-accent);
+  font-weight: var(--fw-semibold);
+}
+
+.kit-btn:where([data-variant='primary'])::before,
+.kit-btn:where([data-variant='danger-solid'])::before {
+  content: none;
+}
+
+.kit-btn:where([data-variant='primary']):hover:where(:not(:disabled)) {
+  background-color: var(--accent-hover);
+}
+
+:where(html[data-theme='light']) .kit-btn:where([data-variant='primary']) {
+  --kit-edge: var(--accent-line);
+}
+
+/* tonal: a neutral tint */
+.kit-btn:where([data-variant='tonal']) {
+  background-color: var(--state-hover);
+  color: var(--fg);
+}
+
+.kit-btn:where([data-variant='tonal']):hover:where(:not(:disabled)) {
+  background-color: var(--state-active);
+}
+
+.kit-btn:where([data-variant='tonal'])::before {
+  content: none;
+}
+
+/* outlined */
+.kit-btn:where([data-variant='outlined']) {
+  --kit-edge: var(--line-strong);
+  color: var(--fg);
+}
+
+/* text (ghost) */
+.kit-btn:where([data-variant='text']) {
+  color: var(--fg-muted);
+}
+
+.kit-btn:where([data-variant='text']):hover:where(:not(:disabled)) {
+  color: var(--fg);
+}
+
+/* danger */
+.kit-btn:where([data-variant='danger']) {
+  --kit-edge: var(--danger-line);
+  color: var(--danger-text);
+}
+
+.kit-btn:where([data-variant='danger']):hover:where(:not(:disabled)) {
+  background-color: var(--danger-soft);
+}
+
+.kit-btn:where([data-variant='danger'])::before {
+  content: none;
+}
+
+.kit-btn:where([data-variant='danger-solid']) {
+  background-color: var(--danger);
+  color: var(--fg-on-danger);
+  font-weight: var(--fw-semibold);
+}
+
+.kit-btn:where([data-variant='danger-solid']):hover:where(:not(:disabled)) {
+  box-shadow: inset 0 0 0 999px var(--state-hover);
+}
+
+/* inverse (Stop) */
+.kit-btn:where([data-variant='inverse']) {
+  background-color: var(--surface-inverse);
+  color: var(--fg-inverse);
+}
+
+/* magic: the controls that rewrite the user's prompt (composer.md §4). --magic-text is the
+   design's colour role: Workbench's magic hue, Signal's and Stitch's accent text. */
+.kit-btn:where([data-variant='magic']) {
+  color: var(--magic-text);
+}
+
+/* split button */
+.kit-split {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 1px;
+}
+
+.kit-split > .kit-split-main {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.kit-split > .kit-split-caret {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  padding-inline: 6px;
+}
+
+.kit-split-caret[aria-expanded='true'] .kit-split-chevron {
+  rotate: 180deg;
+}
+
+/* ── icon button ────────────────────────────────────────────────────────── */
+
+.kit-icon-btn {
+  --kit-edge: transparent;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--r-md);
+  background-color: transparent;
+  width: 30px;
+  height: 30px;
+  /* The idle icon colour is the muted level, not the quietest one. */
+  color: var(--fg-muted);
+}
+
+.kit-icon-btn:where([data-size='sm']) {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-sm);
+}
+
+.kit-icon-btn:hover:where(:not(:disabled)) {
+  color: var(--fg);
+}
+
+.kit-icon-btn:disabled {
+  opacity: 0.4;
+}
+
+.kit-icon-btn:where([aria-pressed='true'], [aria-expanded='true']) {
+  background-color: var(--state-selected);
+  color: var(--fg);
+}
+
+.kit-icon-btn:where([data-tone='accent'][aria-pressed='true']) {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* ── fields ─────────────────────────────────────────────────────────────── */
+
+.kit-field {
+  --kit-edge: var(--line);
+  width: 100%;
+  min-height: var(--control-h);
+  padding-block: 0;
+  padding-inline: 10px;
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+  transition:
+    box-shadow var(--focus-dur) var(--ease-out),
+    border-color var(--focus-dur) var(--ease-out),
+    background-color var(--focus-dur) var(--ease-out);
+}
+
+.kit-field:hover:where(:not(:disabled)) {
+  --kit-edge: var(--line-strong);
+}
+
+.kit-field::placeholder {
+  color: var(--fg-subtle);
+}
+
+.kit-field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.kit-field-leading {
+  position: absolute;
+  inset-inline-start: 9px;
+  display: flex;
+  color: var(--fg-subtle);
+  pointer-events: none;
+}
+
+.kit-field:where([data-leading='true']) {
+  padding-inline-start: 30px;
+}
+
+/* the multi-line field (not the composer) */
+.kit-textarea {
+  display: block;
+  padding-block: var(--sp-2);
+  resize: vertical;
+  min-height: 64px;
+}
+
+.kit-textarea:where([data-autogrow='true']) {
+  min-height: 0;
+  resize: none;
+}
+
+/* ── the kit Select ────────────────────────────────────────────── */
+
+/*
+ * The closed control: a kit field (a button, so it lays out as a row) with the chosen option's
+ * icon, its label, its badge and the chevron at the inline end. The open list is the menus' glass
+ * popup (`kit-menu`), at least as wide as the control.
+ */
+.kit-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  min-width: 0;
+  text-align: start;
+  cursor: default;
+}
+
+.kit-select-trigger:where([data-disabled]) {
+  opacity: 0.45;
+}
+
+.kit-select-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-select-trigger:where([data-placeholder='true']) .kit-select-value {
+  color: var(--fg-muted);
+}
+
+.kit-select-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--fg-muted);
+}
+
+/* A size's shape: a frame drawn at the ratio; AspectGlyph sets its sizes inline. */
+
+.kit-select-chevron {
+  flex: none;
+  color: var(--fg-muted);
+  transition: rotate var(--dur-1) var(--ease-out);
+}
+
+.kit-select-trigger:where([data-popup-open]) .kit-select-chevron {
+  rotate: 180deg;
+}
+
+.kit-select-spinner {
+  flex: none;
+}
+
+/* The bare trigger (`appearance="none"`): the caller's class draws it, so this weighs nothing. */
+:where(.kit-select-bare) {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: default;
+}
+
+.kit-select-badge {
+  flex: none;
+  padding-inline: var(--sp-1h);
+  border-radius: var(--r-full);
+  background-color: var(--surface-sunken);
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+
+/* Two classes, to outrank the menu's own `:is(.kit-menu,.kit-popover)` sizes further down. */
+.kit-menu.kit-select-popup {
+  min-width: max(180px, var(--anchor-width, 0px));
+  max-height: min(360px, 70vh, var(--available-height, 100vh));
+}
+
+/* With a search field, the field stays put and only the rows scroll. */
+.kit-select-popup-search {
+  overflow: hidden;
+}
+
+.kit-select-popup-search .kit-select-list {
+  min-height: 0;
+  overflow: auto;
+}
+
+.kit-select-list {
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+
+.kit-select-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1h);
+  margin-block-end: var(--sp-1);
+  padding-inline: var(--sp-2);
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow var(--focus-dur) var(--ease-out);
+}
+
+.kit-select-search:focus-within {
+  box-shadow: var(--focus-halo);
+}
+
+.kit-select-search-icon {
+  flex: none;
+  color: var(--fg-muted);
+}
+
+.kit-select-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  outline: none;
+}
+
+.kit-select-search-input::placeholder {
+  color: var(--fg-subtle);
+}
+
+.kit-select-item:where([data-selected]) .kit-select-row-text {
+  font-weight: var(--fw-medium);
+}
+
+/* A disabled option stays hoverable, so its reason (the hint line and its title) can be read. */
+.kit-select-item[data-disabled] {
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
+.kit-select-mark {
+  background: none;
+  color: var(--accent-text);
+  font-weight: var(--fw-semibold);
+}
+
+.kit-select-status {
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-2);
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ── chips ──────────────────────────────────────────────────────────────── */
+
+.kit-chip {
+  --kit-edge: var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  min-height: var(--control-h-sm);
+  max-width: 100%;
+  padding-block: 0;
+  border-radius: var(--r-full);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
+  cursor: default;
+  padding-inline: 10px;
+  background-color: transparent;
+  color: var(--fg);
+}
+
+.kit-chip:where([data-on='true']) {
+  --kit-edge: var(--accent-line);
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: var(--fw-medium);
+}
+
+/* A filter chip for a data category (an I/O type) keeps that colour in its edge when on. */
+.kit-chip:where([data-on='true'][data-accent='true']) {
+  --kit-edge: color-mix(in srgb, var(--chip-accent) 55%, transparent);
+}
+
+.kit-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── segmented control ─────────────────────────────── */
+
+.kit-segmented {
+  --kit-edge: var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+}
+
+.kit-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1h);
+  height: 26px;
+  padding-block: 0;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background-color: transparent;
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  cursor: default;
+  color: var(--fg-subtle);
+}
+
+.kit-segment::before {
+  content: none;
+}
+
+.kit-segmented:where([data-size='sm']) .kit-segment {
+  height: 22px;
+  padding-inline: var(--sp-2);
+}
+
+.kit-segment:hover:where(:not(:disabled)) {
+  color: var(--fg);
+}
+
+.kit-segment:where([aria-checked='true']) {
+  background-color: var(--surface-raised);
+  color: var(--fg);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    var(--shadow-1);
+}
+
+/* ── switch ────────────────────────────────────────── */
+
+.kit-switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-full);
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+  background-color: var(--state-active);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.kit-switch-thumb {
+  position: absolute;
+  border-radius: var(--r-full);
+  transition-property: translate, background-color;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 14px;
+  height: 14px;
+  background-color: var(--fg-muted);
+}
+
+.kit-switch:where([aria-checked='true']) .kit-switch-thumb {
+  translate: calc(14px * var(--dir)) 0;
+  background-color: var(--fg-on-accent);
+}
+
+.kit-switch:where([aria-checked='true']) {
+  background-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+/* ── checkbox and radio ────────────────────────────── */
+
+.kit-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  cursor: default;
+}
+
+.kit-check-label:where([data-disabled='true']) {
+  opacity: 0.45;
+}
+
+.kit-check-box {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.kit-check,
+.kit-radio {
+  appearance: none;
+  flex-shrink: 0;
+  margin: 0;
+  background-color: transparent;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+
+.kit-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+.kit-check:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  box-shadow: none;
+}
+
+.kit-check-tick {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--fg-on-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.kit-check:checked + .kit-check-tick {
+  opacity: 1;
+}
+
+.kit-radio {
+  border-radius: var(--r-full);
+  width: 14px;
+  height: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+.kit-radio:checked {
+  box-shadow: inset 0 0 0 4px var(--accent-text);
+}
+
+/* ── slider ─────────────────────────────────────────── */
+
+.kit-range {
+  display: block;
+  inline-size: 100%;
+  block-size: 20px;
+  margin: 0;
+  background-color: transparent;
+  cursor: pointer;
+  accent-color: var(--accent-text);
+}
+
+.kit-range:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── divider ────────────────────────────────────────────────────────────── */
+
+.kit-divider {
+  flex-shrink: 0;
+  height: 1px;
+  background-color: var(--line);
+}
+
+.kit-divider:where([data-orientation='vertical']) {
+  width: 1px;
+  height: auto;
+  align-self: stretch;
+}
+
+/* ── tooltip ───────────────────────────────────────── */
+
+.kit-tooltip {
+  position: fixed;
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  max-width: 280px;
+  padding: 5px 8px;
+  border-radius: var(--r-sm);
+  background-color: var(--surface-inverse);
+  color: var(--fg-inverse);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+.kit-tooltip .kit-kbd {
+  border-color: currentColor;
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* ── badge and keycap ──────────────────────────────── */
+
+.kit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 100%;
+  background-color: var(--state-hover);
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  height: 18px;
+  padding-inline: 6px;
+  border-radius: var(--r-xs);
+}
+
+.kit-badge:where([data-tone='accent']) {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.kit-badge:where([data-tone='magic']) {
+  background-color: var(--magic-soft);
+  color: var(--magic-text);
+}
+
+.kit-badge:where([data-tone='success']) {
+  background-color: var(--success-soft);
+  color: var(--success-text);
+}
+
+.kit-badge:where([data-tone='warning']) {
+  background-color: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.kit-badge:where([data-tone='danger']) {
+  background-color: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.kit-badge:where([data-tone='info']) {
+  background-color: var(--info-soft);
+  color: var(--info-text);
+}
+
+.kit-badge:where([data-tone='tint']) {
+  background-color: color-mix(in srgb, var(--badge-tint) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--badge-tint) 35%, transparent);
+  color: var(--badge-tint);
+}
+
+.kit-badge:where([data-tone='type']) {
+  background-color: color-mix(in srgb, var(--badge-tint) 16%, transparent);
+  color: var(--fg);
+  letter-spacing: 0.02em;
+}
+
+.kit-type-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: var(--r-full);
+  background-color: var(--badge-tint);
+}
+
+.kit-kbd-chord {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.kit-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  border-radius: var(--r-xs);
+  color: var(--fg-muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  line-height: 1;
+  height: 18px;
+  padding-inline: 5px;
+  background-color: var(--state-hover);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 0 -1px 0 var(--line-strong);
+  font-weight: var(--fw-medium);
+}
+
+/* ── app icon ──────────────────────────────────────────────────── */
+
+/* The drawing carries its own colours and its own rounded tile; its size is the image's
+   width and height attributes. */
+.kit-app-icon {
+  display: block;
+  flex: none;
+  user-select: none;
+}
+
+/* ── spinner and progress ───────────────────────── */
+
+.kit-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  border: 2px solid;
+  border-radius: var(--r-full);
+  border-color: var(--state-active);
+  border-block-start-color: var(--accent-text);
+}
+
+.kit-progress {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--state-active);
+}
+
+.kit-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width var(--dur-4) var(--ease-out);
+  background-color: var(--accent);
+}
+
+/* ── empty state ────────────────────────────────────────────────────────── */
+
+.kit-empty {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-4);
+  text-align: center;
+}
+
+.kit-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-block-end: var(--sp-2);
+  color: var(--accent-text);
+  border-radius: var(--r-full);
+  background-color: var(--accent-soft);
+}
+
+.kit-empty-title {
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.kit-empty-subtitle {
+  max-width: 440px;
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+}
+
+.kit-empty-hint {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  font-style: italic;
+}
+
+/* ── overlays ─────────────────────────────────── */
+
+/*
+ * Stacking. Dialogs and drawers sit at --z-overlay + 10 (50, where every modal surface in the
+ * app sits, so a dialog opened over another stacks by portal order); menus and popovers at
+ * --z-popover, above any dialog they open from; the media viewer above both, where the
+ * lightboxes it replaces sit; toasts at --z-toast, above everything.
+ */
+:root {
+  --z-modal: calc(var(--z-overlay) + 10);
+  --z-viewer: calc(var(--z-popover) + 10);
+}
+
+/*
+ * Menu and popover share one glass surface: --surface-glass-strong, blur 28px, saturate 1.6,
+ * --shadow-2 (whose first layer is the 1px ring).
+ */
+.kit-overlay-positioner {
+  z-index: var(--z-popover);
+  outline: none;
+}
+
+/* A popover a modal dialog opened from (the agent's Preferences, for one) is left open, hidden from
+   assistive technology and marked by Base UI. It goes under the dialog's backdrop and takes no
+   pointer: on Chromium 156 it otherwise covered the dialog's buttons and took their clicks.
+   A popover opened from inside the dialog is not marked, and stays above it. */
+.kit-overlay-positioner[data-base-ui-inert] {
+  z-index: calc(var(--z-modal) - 1);
+  pointer-events: none;
+}
+
+/* Base UI's invisible focus guards carry an inline margin of -1px, so under right-to-left a popup
+   whose positioner is at the window's left edge made the page 1px wider than the window. */
+.kit-overlay-positioner > [data-base-ui-focus-guard] {
+  margin: 0 !important;
+}
+
+.kit-menu,
+.kit-popover {
+  box-sizing: border-box;
+  overflow: auto;
+  border: 1px solid transparent;
+  border-radius: var(--r-lg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  outline: none;
+}
+
+.kit-menu {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-1);
+}
+
+.kit-popover {
+  padding: var(--sp-3);
+}
+
+:is(.kit-menu, .kit-popover) {
+  min-width: 180px;
+  max-width: min(94vw, 640px);
+  max-height: min(70vh, 560px, var(--available-height, 100vh));
+  background-color: var(--surface-glass-strong);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: var(--shadow-2);
+}
+
+/*
+ * A popover with a pointer: the solid overlay surface, so the pointer and the popup read
+ * as one shape, and no clipping, so the pointer can stand outside the popup's edge. The pointer is
+ * a square turned a quarter about its corner, bordered on its two outer sides; --dir turns it the
+ * other way under right-to-left, where the inline sides swap.
+ */
+.kit-popover[data-arrowed='true'] {
+  overflow: visible;
+  border-color: var(--line);
+  background-color: var(--surface-overlay);
+  backdrop-filter: none;
+}
+
+.kit-popover-arrow {
+  inline-size: 12px;
+  block-size: 12px;
+  border-color: inherit;
+}
+
+.kit-popover-arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0 solid;
+  border-color: inherit;
+  background-color: var(--surface-overlay);
+  rotate: calc(45deg * var(--dir));
+}
+
+.kit-popover-arrow[data-side='bottom'] {
+  inset-block-start: -7px;
+}
+
+.kit-popover-arrow[data-side='bottom']::before {
+  border-block-start-width: 1px;
+  border-inline-start-width: 1px;
+}
+
+.kit-popover-arrow[data-side='top'] {
+  inset-block-end: -7px;
+}
+
+.kit-popover-arrow[data-side='top']::before {
+  border-block-end-width: 1px;
+  border-inline-end-width: 1px;
+}
+
+.kit-popover-arrow:not([data-side='top'], [data-side='bottom']) {
+  display: none;
+}
+
+.kit-popover-title {
+  margin-block: 0 var(--sp-2);
+  margin-inline: 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+/* A row: min 30px (MENU_ROW_HEIGHT in theme/layout.ts), padding 5px 8px, gap 8px. */
+.kit-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 30px;
+  box-sizing: border-box;
+  padding-block: 5px;
+  padding-inline: var(--sp-2);
+  border-radius: var(--r-sm);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+  text-align: start;
+  cursor: default;
+  user-select: none;
+  outline: none;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+.kit-menu-item[data-highlighted] {
+  background-color: var(--state-hover);
+}
+
+.kit-menu-item:focus-visible {
+  background-color: var(--state-active);
+}
+
+.kit-menu-item[data-danger='true'] {
+  color: var(--danger-text);
+}
+
+.kit-menu-item[data-disabled] {
+  color: var(--fg-faint);
+  pointer-events: none;
+}
+
+.kit-menu-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--fg-subtle);
+}
+
+.kit-menu-item[data-danger='true'] .kit-menu-icon {
+  color: inherit;
+}
+
+.kit-menu-label {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kit-menu-hint {
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+}
+
+.kit-menu-shortcut {
+  flex: none;
+  margin-inline-start: var(--sp-4);
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The check column: the tick sits at the end of the row in --accent-text. Flex `order` follows
+ * the inline direction, so it mirrors under right-to-left.
+ */
+.kit-menu-check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  order: 99;
+  color: var(--accent-text);
+}
+
+.kit-menu-indicator {
+  display: inline-flex;
+}
+
+.kit-menu-sep {
+  flex: none;
+  height: 1px;
+  margin-block: var(--sp-1);
+  background-color: var(--line);
+  margin-inline: var(--sp-1h);
+}
+
+.kit-menu-head {
+  padding-block: var(--sp-1h) var(--sp-1);
+  padding-inline: var(--sp-2);
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/*
+ * Dialog, centred by auto margins rather than a translate, so the dialog-in preset (which
+ * animates `translate`) cannot knock it off centre: --r-xl, --surface-overlay, --shadow-3 (ring
+ * first), scrim blurred 4px, and deliberately not glass. The scrim colour is set inline from --scrim so a caller's
+ * barrier opacity still applies.
+ */
+.kit-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  backdrop-filter: blur(4px);
+}
+
+.kit-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: calc(100vw - 48px);
+  height: fit-content;
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid transparent;
+  background-color: var(--surface-overlay);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  box-shadow: var(--shadow-3);
+  outline: none;
+  border-radius: var(--r-xl);
+}
+
+.kit-dialog-title {
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  padding-block: 18px var(--sp-3);
+  padding-inline: var(--sp-5);
+  font-size: var(--fs-xl);
+}
+
+.kit-dialog-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding-inline: var(--sp-5);
+  padding-block: var(--sp-1) 18px;
+}
+
+.kit-dialog-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  padding-block: var(--sp-3);
+  border-block-start: 1px solid var(--line);
+  background-color: var(--surface-sunken);
+  padding-inline: var(--sp-4);
+}
+
+.kit-confirm-message {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-read);
+  white-space: pre-wrap;
+}
+
+/*
+ * Drawer (shell.md §3): a sheet below the title bar, inset 8px from its own inline edge.
+ * --surface-glass, blur 28px, saturate 1.5, --r-xl, --shadow-3, an unblurred scrim. Logical insets, so both sides mirror under RTL.
+ */
+.kit-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background-color: var(--scrim);
+}
+
+.kit-drawer {
+  position: fixed;
+  inset-block: calc(var(--titlebar-h) + var(--sp-2)) var(--sp-2);
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--r-xl);
+  background-color: var(--surface-glass);
+  color: var(--fg);
+  box-shadow: var(--shadow-3);
+  outline: none;
+  backdrop-filter: blur(28px) saturate(1.5);
+}
+
+.kit-drawer[data-side='start'] {
+  inset-inline-start: var(--sp-2);
+}
+
+.kit-drawer[data-side='end'] {
+  inset-inline-end: var(--sp-2);
+}
+
+/*
+ * Media viewer: the scrim at least 88% opaque, the media centred in the window, a floating
+ * glass toolbar of icon buttons at the top end. Nothing is glass behind the media itself.
+ */
+.kit-viewer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-viewer);
+  background-color: rgb(from var(--scrim) r g b / max(alpha, 0.88));
+}
+
+.kit-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-viewer);
+  display: flex;
+  outline: none;
+}
+
+.kit-viewer-stage {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--sp-6);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.kit-viewer-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/*
+ * The content box has no definite height (the stage centres it rather than stretching it), so a
+ * child's percentage max-height would resolve to none and tall media would overflow and be
+ * clipped. The kit caps the media by the window itself, less the stage's padding.
+ */
+.kit-viewer-content > :is(img, video, canvas, svg) {
+  max-inline-size: calc(100vw - 2 * var(--sp-6));
+  max-block-size: calc(100vh - 2 * var(--sp-6));
+  object-fit: contain;
+}
+
+.kit-viewer-toolbar {
+  position: absolute;
+  inset-block-start: calc(var(--titlebar-h) + var(--sp-3));
+  inset-inline-end: var(--sp-4);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border: 1px solid transparent;
+  border-radius: var(--r-lg);
+  background-color: var(--surface-glass-strong);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--shadow-2);
+}
+
+/*
+ * Toast: it drops from the top centre under the title bar, in inverse colours, at most three,
+ * in every design. The placement comes from TOAST_LAYOUT (theme/layout.ts)
+ * through data-placement, so a test reads it without CSS.
+ */
+.kit-toast-host {
+  position: fixed;
+  inset-inline: 0;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-4);
+  pointer-events: none;
+}
+
+.kit-toast-host[data-placement='top'] {
+  inset-block-start: calc(var(--titlebar-h) + var(--toast-offset));
+}
+
+.kit-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  box-sizing: border-box;
+  max-width: min(560px, 92vw);
+  border-radius: var(--r-lg);
+  background-color: var(--surface-inverse);
+  color: var(--fg-inverse);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  white-space: pre-wrap;
+  pointer-events: auto;
+  padding-block: 9px;
+  padding-inline: 14px var(--sp-3);
+  box-shadow: var(--shadow-2);
+}
+
+.kit-toast-action {
+  flex: none;
+  padding-block: var(--sp-1);
+  padding-inline: var(--sp-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--accent-text-inverse);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: default;
+}
+
+.kit-toast-action:hover {
+  background-color: color-mix(in srgb, var(--fg-inverse) 12%, transparent);
+}

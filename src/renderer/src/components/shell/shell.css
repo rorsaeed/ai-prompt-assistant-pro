@@ -1,0 +1,1153 @@
+/*
+ * The window frame of both designs (the measurements).
+ *
+ * main.tsx imports this after components/ui/kit.css and before index.css, so the Tailwind
+ * utilities a component passes still win over it.
+ *
+ * One tree serves both designs: AppShell renders the same children in the same order, and
+ * the grid below places them. Signal stacks navigation, history and footer in one sidebar
+ * column beside the content card and the inspector; Workbench gives the navigation its own
+ * column with the footer under it, then the history card, the main card and the settings
+ * card. Every width JavaScript or a test reads is an inline style from the layout table
+ * (theme/layout.ts); what is here is placement, spacing and paint.
+ *
+ * Colours are contract tokens. The one literal is the Windows 11 caption close red of
+ * Which is the same in every theme. The brand badge is the app icon,
+ * an image with colours of its own.
+ */
+
+/* ── window ─────────────────────────────────────────────────────────────── */
+
+.shell-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--app-backdrop);
+}
+
+/* ── title bar ──────────────────────────────────────────────────────────── */
+
+.shell-titlebar {
+  position: relative;
+  flex: none;
+  align-items: center;
+  user-select: none;
+}
+
+.shell-titlebar :is(button, [role='button'], input) {
+  -webkit-app-region: no-drag;
+}
+
+:where(html[data-design='signal']) .shell-titlebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 12px;
+  padding-inline-start: 12px;
+}
+
+/* Below its compact width Signal's search fills the centre column, up to 340px. */
+:where(html[data-design='signal']) .shell-titlebar[data-search-compact='true'] {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+:where(html[data-design='workbench']) .shell-titlebar {
+  display: flex;
+  gap: 8px;
+  padding-inline-start: 12px;
+}
+
+.shell-tb-start,
+.shell-tb-end {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  gap: 4px;
+}
+
+.shell-tb-end {
+  justify-content: flex-end;
+}
+
+:where(html[data-design='workbench']) .shell-tb-start {
+  gap: 8px;
+}
+
+:where(html[data-design='workbench']) .shell-tb-end {
+  gap: 2px;
+  margin-inline-start: auto;
+}
+
+/* The app's one icon: the same drawing and size in every design, with no fill,
+   ring or glow of the design's own. Only its spacing is the arrangement's. */
+.shell-brand-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+:where(html[data-design='signal']) .shell-brand-mark {
+  margin-inline-end: 5px;
+}
+
+.shell-wordmark {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:where(html[data-design='signal']) .shell-wordmark {
+  margin-inline-end: 6px;
+  letter-spacing: -0.005em;
+}
+
+:where(html[data-design='workbench']) .shell-wordmark {
+  letter-spacing: 0.1px;
+}
+
+.shell-crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+/* The settings-panel glyph turned to face the start edge (a panel-left). */
+.shell-nav-toggle-glyph {
+  display: inline-flex;
+  transform: scaleX(-1);
+}
+
+.shell-tb-divider {
+  flex: none;
+  width: 1px;
+  margin-inline: 4px;
+}
+
+:where(html[data-design='signal']) .shell-tb-divider {
+  height: 16px;
+  background: var(--line-strong);
+}
+
+:where(html[data-design='workbench']) .shell-tb-divider {
+  height: 18px;
+  background: var(--line);
+}
+
+/* The workbench history toggle on a tab without history. */
+.shell-tb-history[aria-disabled='true'] {
+  opacity: 0.4;
+}
+
+/* The sidebar toggle on the Settings page, where the Workspace panel steps aside. */
+.shell-tb-settings[aria-disabled='true'] {
+  color: var(--fg-faint);
+}
+
+/* ── the setup button ──────────────────────────────────────────── */
+
+/* ── the memory button ─────────────────────────────────────────── */
+
+/* ── search ─────────────────────────────────────────────────────────────── */
+
+.shell-tb-center {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.shell-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  border-radius: var(--r-md);
+  background: var(--state-hover);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  cursor: default;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+
+.shell-search-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: start;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shell-search-kbd {
+  flex: none;
+}
+
+:where(html[data-design='signal']) .shell-search {
+  width: clamp(200px, 32vw, 440px);
+  height: 30px;
+  padding-inline: 10px 8px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+:where(html[data-design='signal']) .shell-search:hover {
+  background: var(--state-active);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+:where(html[data-design='signal']) .shell-tb-center[data-compact='true'] .shell-search {
+  width: 100%;
+  max-width: 340px;
+}
+
+/* Workbench centres the search on the window, not between the two groups. Centring is the
+   same geometry in either direction, so it is physical: a logical inset paired with a
+   --dir-scaled translate could resolve a frame apart when the direction flips. */
+:where(html[data-design='workbench']) .shell-tb-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+:where(html[data-design='workbench']) .shell-tb-center[data-compact='true'] {
+  position: static;
+  flex: 1 1 auto;
+  translate: none;
+}
+
+:where(html[data-design='workbench']) .shell-search {
+  width: min(440px, 34vw);
+  height: 28px;
+  padding-inline: 8px 4px;
+  border: 1px solid var(--line);
+}
+
+:where(html[data-design='workbench']) .shell-search:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-raised);
+  color: var(--fg);
+}
+
+.shell-search[data-icon-only='true'] {
+  width: auto;
+  padding-inline: 8px 4px;
+}
+
+/* ── caption buttons ────────────────────────────────────────────── */
+
+.shell-caption-group {
+  display: flex;
+  align-self: stretch;
+  margin-inline-start: 6px;
+}
+
+.shell-caption {
+  display: grid;
+  width: 46px;
+  height: 100%;
+  place-items: center;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  transition:
+    background-color 90ms linear,
+    color 90ms linear;
+}
+
+.shell-caption:hover {
+  background: var(--state-hover);
+  color: var(--fg);
+}
+
+.shell-caption:active {
+  background: var(--state-active);
+  color: var(--fg-muted);
+}
+
+/* Inset: half of an outset ring would sit outside the window. */
+.shell-caption:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+/* Windows 11's close red (#C42B1C), the same in both themes, as Windows does. */
+.shell-caption-close:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+.shell-caption-close:active {
+  background: color-mix(in srgb, #c42b1c 90%, #000000);
+  color: color-mix(in srgb, #ffffff 70%, transparent);
+}
+
+/* ── the frame ──────────────────────────────────────────────────────────── */
+
+.shell-frame {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+:where(html[data-design='signal']) .shell-frame {
+  grid-template-columns: auto 0 minmax(0, 1fr) 0 auto;
+  grid-template-areas:
+    'nav hh main sh set'
+    'hist hh main sh set'
+    'foot hh main sh set';
+}
+
+:where(html[data-design='workbench']) .shell-frame {
+  grid-template-columns: auto auto 0 minmax(0, 1fr) 0 auto;
+  grid-template-areas:
+    'nav hist hh main sh set'
+    'nav hist hh main sh set'
+    'foot hist hh main sh set';
+  padding: 0 8px 8px;
+}
+
+.shell-area-nav {
+  grid-area: nav;
+}
+
+.shell-area-hist {
+  grid-area: hist;
+}
+
+.shell-area-hh {
+  grid-area: hh;
+}
+
+.shell-area-foot {
+  grid-area: foot;
+}
+
+.shell-area-main {
+  grid-area: main;
+}
+
+.shell-area-sh {
+  grid-area: sh;
+}
+
+.shell-area-set {
+  grid-area: set;
+}
+
+/* The page card. */
+.shell-area-main {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+:where(html[data-design='signal']) .shell-area-main {
+  margin-block-end: 8px;
+}
+
+/* Signal's card keeps the gutter at its end edge unless the inspector is open beside it. */
+:where(html[data-design='signal']) .shell-frame:not([data-settings='docked']) .shell-area-main {
+  margin-inline-end: 8px;
+}
+
+:where(html[data-design='workbench']) .shell-area-main {
+  border: 1px solid var(--line);
+}
+
+/* History and settings: Signal draws them on the chrome; Workbench as floating cards. */
+.shell-area-hist,
+.shell-area-set {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:where(html[data-design='signal']) .shell-area-hist {
+  padding-inline: 8px;
+}
+
+:where(html[data-design='signal']) .shell-area-hist[data-placement='inline'] {
+  margin-block-start: 8px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--line);
+}
+
+:where(html[data-design='signal']) .shell-area-hist[data-placement='folded'] {
+  align-self: start;
+  margin-block-start: 8px;
+}
+
+:where(html[data-design='signal']) .shell-area-set {
+  margin-block-end: 8px;
+}
+
+:where(html[data-design='workbench']) .shell-area-hist:is([data-placement='inline'], [data-placement='folded']),
+:where(html[data-design='workbench']) .shell-area-set:is([data-placement='docked'], [data-placement='collapsed']) {
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+}
+
+:where(html[data-design='workbench']) .shell-area-hist:is([data-placement='inline'], [data-placement='folded']) {
+  margin-inline-end: 8px;
+}
+
+:where(html[data-design='workbench']) .shell-area-set:is([data-placement='docked'], [data-placement='collapsed']) {
+  margin-inline-start: 8px;
+}
+
+/* Signal's history folded to one row inside the sidebar. */
+.shell-history-fold {
+  display: flex;
+}
+
+.shell-history-fold-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding-inline: 8px;
+  border-radius: var(--r-md);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.shell-history-fold-btn:hover {
+  color: var(--fg);
+}
+
+.shell-history-fold-btn .kit-kbd-chord {
+  margin-inline-start: auto;
+}
+
+/* ── navigation ─────────────────────────────────────────────────────────── */
+
+.shell-nav {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+:where(html[data-design='signal']) .shell-nav {
+  padding: 2px 8px 0;
+}
+
+:where(html[data-design='workbench']) .shell-nav {
+  margin-inline-end: 8px;
+  padding-block: 4px 0;
+}
+
+.shell-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.shell-nav-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--r-md);
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  text-align: start;
+  cursor: default;
+}
+
+.shell-nav-item:hover {
+  color: var(--fg);
+}
+
+.shell-nav-glyph {
+  flex: none;
+}
+
+.shell-nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shell-nav-kbd {
+  flex: none;
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.shell-nav-item:is(:hover, :focus-visible) .shell-nav-kbd {
+  opacity: 1;
+}
+
+:where(html[data-design='signal']) .shell-nav-item {
+  height: 32px;
+  gap: 10px;
+  padding: 0 9px;
+}
+
+:where(html[data-design='workbench']) .shell-nav-item {
+  height: 34px;
+  gap: 12px;
+  padding-inline: 11px 8px;
+  font-size: var(--fs-sm);
+}
+
+.shell-nav-item[aria-selected='true'] {
+  color: var(--fg);
+}
+
+:where(html[data-design='signal']) .shell-nav-item[aria-selected='true'] {
+  background-color: var(--state-selected);
+}
+
+:where(html[data-design='signal']) .shell-nav-item[aria-selected='true'] .shell-nav-glyph {
+  color: var(--accent-text);
+}
+
+:where(html[data-design='workbench']) .shell-nav-item[aria-selected='true'] {
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-1);
+}
+
+:where(html[data-design='workbench']) .shell-nav-item[aria-selected='true'] .shell-nav-glyph {
+  color: var(--accent);
+}
+
+/* Workbench's pressed row scales its glyph, not the row. */
+:where(html[data-design='workbench']) .shell-nav-item.motion-press-nav {
+  --press-scale: 1;
+}
+
+:where(html[data-design='workbench']) .shell-nav-item:is(:active, [data-pressed='true']) .shell-nav-glyph {
+  scale: 0.9;
+}
+
+.shell-nav-glyph {
+  transition: scale var(--dur-1) var(--ease-out);
+}
+
+/* Signal's current-tab bar at the sidebar's edge. Workbench's is clipped in its prototype and
+   never paints, so it is not drawn. */
+.shell-nav-marker {
+  display: none;
+}
+
+:where(html[data-design='signal']) .shell-nav-marker {
+  display: block;
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: -8px;
+  width: 3px;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: var(--accent);
+}
+
+.shell-nav-sep,
+.shell-nav-group {
+  display: none;
+}
+
+:where(html[data-design='signal']) .shell-nav-sep {
+  display: block;
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--line);
+}
+
+:where(html[data-design='workbench']) .shell-nav-group {
+  display: block;
+  margin-block-start: 8px;
+  padding: 8px 12px 4px;
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+/* The rail: the same rows, icons only. */
+:where(html[data-design='signal']) .shell-nav[data-rail='true'] .shell-nav-item {
+  justify-content: center;
+  height: 36px;
+  padding: 0;
+}
+
+:where(html[data-design='signal']) .shell-nav[data-rail='true'] :is(.shell-nav-label, .shell-nav-kbd) {
+  display: none;
+}
+
+:where(html[data-design='workbench']) .shell-nav[data-rail='true'] :is(.shell-nav-label, .shell-nav-kbd),
+:where(html[data-design='workbench']) .shell-nav-foot[data-rail='true'] :is(.shell-nav-label, .shell-nav-kbd) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+:where(html[data-design='workbench']) .shell-nav[data-rail='true'] .shell-nav-group {
+  height: 10px;
+  margin-block-start: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+/* ── navigation footer ──────────────────────────────────────────────────── */
+
+/* The footer stretches across the navigation's column but never sizes it: the nav's own
+   width does. Without the containment a rail's hidden labels would widen the column. */
+.shell-nav-foot {
+  display: flex;
+  min-width: 0;
+  contain: inline-size;
+}
+
+:where(html[data-design='signal']) .shell-nav-foot {
+  align-items: center;
+  gap: 1px;
+  margin: 8px 8px 0;
+  padding-block: 6px 8px;
+  border-block-start: 1px solid var(--line);
+}
+
+:where(html[data-design='signal']) .shell-nav-foot[data-rail='true'] {
+  flex-direction: column;
+  gap: 6px;
+  border-block-start: 0;
+}
+
+:where(html[data-design='workbench']) .shell-nav-foot {
+  flex-direction: column;
+  gap: 1px;
+  margin-inline-end: 8px;
+  padding: 8px 4px 4px;
+  border-block-start: 1px solid var(--line);
+}
+
+.shell-nav-foot-item {
+  background: transparent;
+}
+
+/* Seven icon buttons fill Signal's row at its narrowest resizable width: a row that would
+   overflow wraps rather than spill out of the column (It added Settings). */
+:where(html[data-design='signal']) .shell-nav-foot:not([data-rail='true']) {
+  flex-wrap: wrap;
+}
+
+/* The Settings action while the Settings page is open: the page it names is the one shown. */
+.shell-nav-foot [aria-current='page'] {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* ── theme menu ─────────────────────────────────────────────────────────── */
+
+.shell-theme-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 340px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+}
+
+/*
+ * Taller than the kit's popover cap: the three sections fit without scrolling in any
+ * window that has the room, and scroll (kit-popover) in one that does not.
+ */
+.kit-popover.shell-theme-menu {
+  max-height: min(var(--available-height, 100vh), 760px);
+}
+
+.shell-theme-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The menu's foot: the link to the Settings page. */
+.shell-theme-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--line);
+}
+
+.shell-theme-eyebrow {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+/*
+ * The interface size picker (InterfaceSize.tsx): the five sizes share the row
+ * equally, so it fits the menu and the narrowest settings panel alike.
+ */
+.shell-zoom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shell-zoom .kit-segmented {
+  display: flex;
+}
+
+.shell-zoom .kit-segment {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+.shell-zoom-hint {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+}
+
+/*
+ * The thumbnail pickers (ThemePicker.tsx): three cards a row, each a miniature of
+ * the window over the choice's name. One card in every design; the tokens size and colour it.
+ */
+.shell-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+/* The theme grid and, under it, the custom theme's colour row. */
+.shell-theme-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.shell-theme-custom {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* The platform's colour well, drawn as a swatch: the well itself is the colour. */
+.shell-theme-custom-color {
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.shell-theme-custom-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.shell-theme-custom-color::-webkit-color-swatch {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+}
+
+.shell-theme-custom-hex {
+  flex: 1;
+  min-inline-size: 0;
+  font-family: var(--font-mono);
+}
+
+.shell-theme-card {
+  display: grid;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+  padding: var(--sp-1h);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--fg-muted);
+  text-align: start;
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+.shell-theme-card:hover {
+  border-color: var(--line-strong);
+  background: var(--state-hover);
+}
+
+.shell-theme-card[aria-checked='true'] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--fg);
+}
+
+.shell-theme-card-name {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  line-height: 1.3;
+}
+
+.shell-theme-card-label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The check springs in on the card just chosen (motion-status-in plays it). */
+.shell-theme-card .shell-theme-card-check {
+  --enter-scale: 0.3;
+  flex: none;
+  color: var(--accent-text);
+  animation-timing-function: var(--ease-spring);
+}
+
+/* The miniature window. Its six colours are set inline, from the resolver. */
+.shell-theme-thumb {
+  position: relative;
+  display: block;
+  block-size: 52px;
+  overflow: hidden;
+  border: 1px solid var(--thumb-line);
+  border-radius: var(--r-sm);
+  background: var(--thumb-bg);
+  transition: scale var(--dur-3) var(--ease-spring);
+}
+
+.shell-theme-card:hover .shell-theme-thumb {
+  scale: var(--swatch-hover-scale, 1);
+}
+
+.shell-theme-thumb > i {
+  position: absolute;
+  display: block;
+}
+
+.shell-theme-thumb-nav {
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 28%;
+  border-inline-end: 1px solid var(--thumb-line);
+  background: var(--thumb-nav);
+}
+
+/* Signal marks the current tab with a bar on the pane's leading edge. */
+.shell-theme-thumb-marker {
+  inset-block-start: 10px;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  block-size: 8px;
+  background: var(--thumb-accent);
+}
+
+.shell-theme-thumb-heading {
+  inset-block-start: 9px;
+  inset-inline-start: 36%;
+  inline-size: 34%;
+  block-size: 5px;
+  border-radius: var(--r-full);
+  background: var(--thumb-ink);
+  opacity: 0.85;
+}
+
+.shell-theme-thumb-card {
+  inset-block: 21px 7px;
+  inset-inline: 36% 7px;
+  border-block-start: 2px solid var(--thumb-accent);
+  border-radius: var(--r-xs);
+  background: var(--thumb-card);
+}
+
+/* Workbench floats its navigation and its page as cards, and tints the current tab. */
+.shell-theme-thumb[data-choice='workbench'] .shell-theme-thumb-nav {
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  inline-size: 22%;
+  border: 1px solid var(--thumb-line);
+  border-radius: var(--r-xs);
+}
+
+.shell-theme-thumb[data-choice='workbench'] .shell-theme-thumb-marker {
+  inset-block-start: 10px;
+  inset-inline-start: 7px;
+  inline-size: calc(22% - 6px);
+  block-size: 5px;
+  border-radius: var(--r-full);
+  opacity: 0.45;
+}
+
+.shell-theme-thumb[data-choice='workbench'] .shell-theme-thumb-heading {
+  inset-inline-start: 33%;
+}
+
+.shell-theme-thumb[data-choice='workbench'] .shell-theme-thumb-card {
+  inset-inline-start: 33%;
+  border: 1px solid var(--thumb-line);
+  border-block-start: 2px solid var(--thumb-accent);
+}
+
+/* Stitch fills the current tab's pill with the accent. */
+.shell-theme-thumb[data-choice='stitch'] .shell-theme-thumb-marker {
+  inset-inline-start: 4px;
+  inline-size: calc(28% - 9px);
+  block-size: 7px;
+  border-radius: var(--r-full);
+}
+
+/* ── resize handles ─────────────────────────────────────────────────────── */
+
+.shell-handle-slot {
+  position: relative;
+  z-index: 6;
+  width: 0;
+  min-height: 0;
+}
+
+.shell-handle {
+  position: absolute;
+  inset-block: 0;
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-app-region: no-drag;
+}
+
+.shell-handle::after {
+  content: '';
+  position: absolute;
+  border-radius: 2px;
+  background: transparent;
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    width var(--dur-2) var(--ease-out),
+    inset-inline-start var(--dur-2) var(--ease-out);
+}
+
+:where(html[data-design='signal']) .shell-handle {
+  width: 11px;
+  inset-inline-start: -5px;
+}
+
+:where(html[data-design='signal']) .shell-handle::after {
+  inset-block: 14px;
+  inset-inline-start: 5px;
+  width: 1px;
+}
+
+:where(html[data-design='signal']) .shell-handle:is(:hover, [data-active='true'])::after {
+  inset-inline-start: 4px;
+  width: 3px;
+  background: var(--accent-text);
+}
+
+:where(html[data-design='workbench']) .shell-handle {
+  inset-block: 16px;
+  width: 10px;
+}
+
+/* The slot sits after the history card's gutter and before the settings card's. */
+:where(html[data-design='workbench']) .shell-handle[data-edge='history'] {
+  inset-inline-start: -8px;
+}
+
+:where(html[data-design='workbench']) .shell-handle[data-edge='settings'] {
+  inset-inline-start: -2px;
+}
+
+:where(html[data-design='workbench']) .shell-handle::after {
+  inset-block: 30%;
+  inset-inline-start: 4px;
+  width: 2px;
+  background: var(--line-strong);
+}
+
+:where(html[data-design='workbench']) .shell-handle:is(:hover, [data-active='true'])::after {
+  background: var(--accent);
+}
+
+/* Keyboard focus shows the same bar as hover and drag; the bar's colour is a token. */
+.shell-handle {
+  outline: none;
+}
+
+:where(html[data-design='signal']) .shell-handle:focus-visible::after {
+  inset-inline-start: 4px;
+  width: 3px;
+  background: var(--accent-text);
+}
+
+:where(html[data-design='workbench']) .shell-handle:focus-visible::after {
+  background: var(--accent);
+}
+
+/* ── drawers ────────────────────────────────────────────────────────────── */
+
+/* Workbench's history drawer opens beside the navigation rail, which is forced at the
+   width the drawer appears. */
+:where(html[data-design='workbench']) .kit-drawer[data-side='start'][data-shell-panel='history'] {
+  inset-inline-start: calc(var(--nav-rail-w) + 16px);
+  max-width: calc(100vw - var(--nav-rail-w) - 24px);
+}
+
+/* ── drop overlay ───────────────────────────────────────────────────────── */
+
+/* The veil over the page card while files are dragged over it.
+   It never takes the pointer: the drop lands on the page beneath, where the storyboard
+   resolves the shot cell under the cursor. */
+.shell-drop-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: inherit;
+  background: var(--surface-glass);
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+  animation-duration: var(--dur-2);
+}
+
+.shell-drop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, 100%);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-3);
+  text-align: center;
+}
+
+.shell-drop-glyph {
+  display: inline-flex;
+}
+
+.shell-drop-message {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+
+:where(html[data-design='signal']) .shell-drop-card {
+  padding: 26px 34px;
+  border: 1.5px dashed var(--accent-text);
+  background: var(--surface-overlay);
+}
+
+:where(html[data-design='signal']) .shell-drop-glyph {
+  color: var(--accent-text);
+}
+
+:where(html[data-design='signal']) .shell-drop-glyph svg {
+  width: 32px;
+  height: 32px;
+}
+
+:where(html[data-design='signal']) .shell-drop-veil[data-accepts='false'] .shell-drop-card {
+  border-color: var(--line-strong);
+}
+
+:where(html[data-design='signal']) .shell-drop-veil[data-accepts='false'] .shell-drop-glyph {
+  color: var(--fg-muted);
+}
+
+:where(html[data-design='workbench']) .shell-drop-card {
+  padding: 24px 32px;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+}
+
+:where(html[data-design='workbench']) .shell-drop-glyph {
+  color: var(--accent);
+}
+
+:where(html[data-design='workbench']) .shell-drop-glyph svg {
+  width: 28px;
+  height: 28px;
+}
+
+:where(html[data-design='workbench']) .shell-drop-message {
+  font-size: var(--fs-sm);
+}
+
+:where(html[data-design='workbench']) .shell-drop-veil[data-accepts='false'] .shell-drop-glyph {
+  color: var(--danger-text);
+}
+
+/* ── collapsed rails ────────────────────────────────────────────────────── */
+
+/* The collapsed settings rail: Signal's 44px column on the
+   chrome, Workbench's 48px card; the slot is the card. */
+.shell-settings-rail,
+.shell-history-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding-block: 8px;
+  box-sizing: border-box;
+}
+
+.shell-settings-rail-divider {
+  flex-shrink: 0;
+  width: 20px;
+  height: 1px;
+  margin-block: 6px;
+  background: var(--line);
+}
+
+:where(html[data-design='signal']) .shell-settings-rail {
+  padding-block-start: 7px;
+}
+
+:where(html[data-design='workbench']) .shell-settings-rail,
+:where(html[data-design='workbench']) .shell-history-rail {
+  padding-block: 8px;
+  gap: 4px;
+}

@@ -1,0 +1,542 @@
+/*
+ * browser: the system prompt browser and the prompt builder, the two dialogs the
+ * settings sidebar opens.
+ *
+ * Neither prototype draws them, so they are drawn from the kit (kit.md §1-3), and since
+ * in one paint in every design — Signal's: a compact head that keeps its actions
+ * (the count and Close, Reset) at its inline end in every design, inset 1px rings, eyebrow
+ * section labels (11px/600 uppercase, 0.07em, --fg-subtle), 32px list rows that take
+ * --state-hover under the pointer and --accent-soft when selected. Colours, type, radii,
+ * shadows and control heights still follow the design through the tokens.
+ *
+ * Sizes JavaScript reads (the filter band's heights, the list column's width) come from the
+ * layout table (theme/layout.ts, PromptsLayout), not from here.
+ */
+
+/* ── Shared pieces ───────────────────────────────────────────────────── */
+
+.spb-root,
+.pbd-root {
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+}
+
+.spb-head,
+.pbd-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-block: 14px var(--sp-3);
+  padding-inline: var(--sp-5) var(--sp-3);
+}
+
+.spb-head-icon,
+.pbd-head-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--r-md);
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--accent-text);
+}
+
+.spb-head-text,
+.pbd-head-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spb-title,
+.pbd-title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spb-subtitle,
+.pbd-subtitle {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+}
+
+/* An eyebrow: a section's label inside a pane. */
+.spb-eyebrow {
+  display: block;
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* ── System prompt browser: toolbar and filter band ──────────────────── */
+
+.spb-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-3) var(--sp-1);
+  padding-inline: var(--sp-5);
+}
+
+.spb-search {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+/* Sort, Filters and Clear keep their one-line labels; the search field takes what is left. */
+.spb-toolbar > .kit-btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+.spb-sort-menu {
+  min-inline-size: 200px;
+}
+
+/* The band animates between its collapsed and expanded heights (both from the layout table). */
+.spb-filters {
+  flex: none;
+  overflow-y: auto;
+  padding-inline: var(--sp-5);
+  transition: max-block-size var(--dur-2) var(--ease-out);
+}
+
+.spb-filter-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1h);
+}
+
+.spb-chip-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.spb-chip-row > * {
+  flex: none;
+}
+
+.spb-chip-row-label {
+  min-inline-size: 64px;
+  padding-inline-end: var(--sp-1);
+}
+
+.spb-chip-sep {
+  align-self: stretch;
+  inline-size: 1px;
+  margin-inline: var(--sp-1);
+  background-color: var(--line);
+}
+
+/* ── System prompt browser: list beside detail ───────────────────────── */
+
+.spb-body {
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+}
+
+.spb-list {
+  flex: none;
+  overflow-y: auto;
+  padding: var(--sp-1) var(--sp-2) var(--sp-3);
+}
+
+.spb-group-label {
+  padding-block: var(--sp-3) var(--sp-1);
+  padding-inline: var(--sp-2);
+}
+
+.spb-row {
+  display: flex;
+  min-block-size: 32px;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-block-end: 2px;
+  padding: 5px var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+/* Inside a scrolling column an outward ring would be clipped, so it is drawn inside. */
+.spb-row.kit-focus:focus-visible {
+  outline-offset: -2px;
+}
+
+.spb-row:hover {
+  color: var(--fg);
+}
+
+.spb-row[data-current='true'] {
+  background-color: var(--state-selected);
+  color: var(--fg);
+}
+
+.spb-row[aria-selected='true'] {
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--fg);
+}
+
+/* The state layer would tint a selected row twice. */
+.spb-row[aria-selected='true']::before {
+  opacity: 0;
+}
+
+.spb-row-main {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spb-row-title {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.spb-row-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spb-row:is([aria-selected='true'], [data-current='true']) .spb-row-name {
+  font-weight: var(--fw-semibold);
+}
+
+.spb-row-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding-block-start: 2px;
+}
+
+.spb-current-mark {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.spb-star-on {
+  color: var(--accent-text);
+}
+
+.spb-detail {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.spb-detail-scroll {
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-4);
+  overflow-y: auto;
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.spb-detail-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.spb-detail-name {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+
+.spb-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1h);
+  margin-block-start: calc(var(--sp-2) * -1);
+}
+
+.spb-danger-glyph {
+  color: var(--danger-text);
+}
+
+.spb-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* The prompt's text, read-only and selectable, with Copy at the inline end. */
+.spb-content {
+  position: relative;
+  max-block-size: 280px;
+  overflow-y: auto;
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.spb-content-text {
+  margin: 0;
+  padding-block: var(--sp-3);
+  padding-inline: var(--sp-3) var(--sp-10);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-read);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.spb-content-copy {
+  position: absolute;
+  inset-block-start: var(--sp-1);
+  inset-inline-end: var(--sp-1);
+}
+
+.spb-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spb-example {
+  display: flex;
+  gap: var(--sp-1h);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-ui);
+}
+
+.spb-example-mark {
+  flex: none;
+  color: var(--fg-subtle);
+}
+
+.spb-foot-note {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sp-1h);
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+}
+
+.spb-foot-note > svg {
+  flex: none;
+}
+
+/* ── Prompt builder ──────────────────────────────────────────────────── */
+
+.pbd-body {
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+}
+
+.pbd-column {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-4);
+  overflow-y: auto;
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.pbd-column[data-column='builder'] {
+  flex: 3 1 0;
+}
+
+.pbd-column[data-column='library'] {
+  flex: 2 1 0;
+}
+
+.pbd-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  border-radius: var(--r-lg);
+  background-color: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-1);
+}
+
+/* An eyebrow over the card's content. */
+.pbd-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  padding: var(--sp-3) var(--sp-4) 0;
+}
+
+.pbd-card-head-glyph {
+  display: flex;
+  flex: none;
+  color: var(--fg-subtle);
+}
+
+.pbd-card-head-text {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.pbd-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+}
+
+.pbd-card-head + .pbd-card-body {
+  padding-block-start: var(--sp-2);
+}
+
+.pbd-field {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-1h);
+}
+
+.pbd-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.pbd-label > svg {
+  flex: none;
+  color: var(--fg-subtle);
+}
+
+.pbd-optional {
+  color: var(--fg-subtle);
+  font-weight: var(--fw-regular);
+}
+
+.pbd-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pbd-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pbd-actions[data-align='start'] {
+  justify-content: flex-start;
+}
+
+.pbd-help {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-ui);
+}
+
+.pbd-row {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.pbd-row > [data-grow='3'] {
+  flex: 3 1 0;
+}
+
+.pbd-row > [data-grow='2'] {
+  flex: 2 1 0;
+}
+
+.pbd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1h);
+}
+
+.pbd-example-input {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.pbd-add-glyph {
+  color: var(--accent-text);
+}
+
+.pbd-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pbd-example {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.pbd-example-text {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  padding: var(--sp-1h) 10px;
+  border-radius: var(--r-sm);
+  background-color: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}

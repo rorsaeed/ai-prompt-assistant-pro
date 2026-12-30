@@ -1,0 +1,142 @@
+{
+  "format": "ai-prompt-writer-settings",
+  "version": 1,
+  "app_version": "1.6.0",
+  "exported_at": "2026-12-01T09:30:00.000Z",
+  "settings": {
+    "api_provider": "OpenAI",
+    "last_system_prompt_name": "Default Text-to-Video",
+    "theme_mode": "dark",
+    "theme_name": "ocean",
+    "design_style": "workbench",
+    "custom_accent_color": "#3366cc",
+    "ui_zoom": 125,
+    "startup_tab": "last",
+    "window_restore_bounds": true,
+    "svg_studio_provider_override": {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-4-5"
+    },
+    "bulk_analysis_provider_override": null,
+    "temp_auto_clean_days": 7,
+    "notify_when_done": false,
+    "notify_sound": false,
+    "request_timeout_seconds": {
+      "chat": null,
+      "svg": null
+    },
+    "auto_system_prompt": false,
+    "generation_output_type": "image",
+    "visible_providers": [
+      "Free",
+      "Ollama",
+      "Google",
+      "OpenAI",
+      "Anthropic",
+      "OpenRouter"
+    ],
+    "history_panel_visible": false,
+    "history_panel_width": 340,
+    "settings_sidebar_collapsed": false,
+    "settings_sidebar_width": 380,
+    "nav_pane_collapsed": true,
+    "expanded_settings_sections": [
+      "configuration",
+      "appearance"
+    ],
+    "history_density": "compact",
+    "history_view_mode": "recent",
+    "send_with_enter": true,
+    "providers": {
+      "Free": {
+        "api_base_url": "https://text.pollinations.ai/openai",
+        "selected_models": [],
+        "free_route": "pollinations"
+      },
+      "local_enhancer": {
+        "api_base_url": "http://127.0.0.1:7860",
+        "selected_models": [],
+        "local_enhancer_model_no": 3,
+        "local_enhancer_backend": "gguf",
+        "local_enhancer_auto_unload": false,
+        "local_enhancer_mode": "T2V",
+        "local_enhancer_max_new_tokens": 1024,
+        "local_enhancer_temperature": 0.7,
+        "local_enhancer_top_p": 0.9,
+        "local_enhancer_seed": -1
+      },
+      "Ollama": {
+        "api_base_url": "http://localhost:11434",
+        "selected_models": [],
+        "keep_alive": 300
+      },
+      "LM Studio": {
+        "api_base_url": "http://localhost:1234",
+        "selected_models": [],
+        "unload_after_response": false
+      },
+      "Koboldcpp": {
+        "api_base_url": "http://localhost:5001",
+        "selected_models": []
+      },
+      "Google": {
+        "api_base_url": "https://generativelanguage.googleapis.com",
+        "selected_models": [],
+        "google_thinking_level": "high",
+        "google_search_grounding": true
+      },
+      "Vertex AI": {
+        "api_base_url": "https://us-central1-aiplatform.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/us-central1",
+        "selected_models": []
+      },
+      "OpenAI": {
+        "api_base_url": "https://api.openai.com",
+        "selected_models": [
+          "gpt-4.1"
+        ]
+      },
+      "Anthropic": {
+        "api_base_url": "https://api.anthropic.com",
+        "selected_models": []
+      },
+      "Mistral": {
+        "api_base_url": "https://api.mistral.ai",
+        "selected_models": []
+      },
+      "OpenRouter": {
+        "api_base_url": "https://openrouter.ai/api",
+        "selected_models": []
+      },
+      "Groq": {
+        "api_base_url": "https://api.groq.com/openai",
+        "selected_models": []
+      },
+      "Together": {
+        "api_base_url": "https://api.together.xyz",
+        "selected_models": []
+      },
+      "SwiftRouter": {
+        "api_base_url": "https://api.swiftrouter.com",
+        "selected_models": []
+      },
+      "NVIDIA": {
+        "api_base_url": "https://integrate.api.nvidia.com",
+        "selected_models": []
+      },
+      "OmniRoute": {
+        "api_base_url": "http://localhost:20128",
+        "selected_models": []
+      },
+      "Unsloth": {
+        "api_base_url": "http://localhost:8888",
+        "selected_models": [],
+        "unload_after_response": false,
+        "unsloth_server_tools": false
+      },
+      "MiniMax": {
+        "api_base_url": "https://api.minimax.io",
+        "selected_models": []
+      }
+    }
+  }
+}

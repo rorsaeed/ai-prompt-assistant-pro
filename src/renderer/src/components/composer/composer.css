@@ -1,0 +1,746 @@
+/*
+ * The composer (the measurements).
+ *
+ * One component tree and one paint in every design: Signal's floating glass dock, which the
+ * thread scrolls under. Only the tokens it is painted with — colours, type,
+ * radii, shadows — differ between the designs. The editor's line metrics and padding are
+ * applied from theme/layout.ts (COMPOSER_METRICS, CHAT_COMPOSER_FRAME), because the auto-grow
+ * computes heights from them in JavaScript; the @container thresholds below mirror
+ * CHAT_COMPOSER_FRAME, and tests/component/chat-composer.test.tsx holds the two together.
+ */
+
+/* ── Dock and frame ───────────────────────────────────────────────────── */
+
+/* A layer over the bottom of the stage, solid page colour under a 40px fade. */
+.composer-dock {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 36px 24px 12px;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--surface) 0%, var(--surface) calc(100% - 40px), transparent 100%);
+}
+
+.composer {
+  container: composer / inline-size;
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: var(--reading-w);
+  pointer-events: auto;
+}
+
+.composer-dock[data-kind='studio'] .composer {
+  max-inline-size: var(--reading-w-wide);
+}
+
+/* The thread keeps the floating dock's height (written by useDockClearance) clear under its
+   end. The element-and-attribute prefix outweighs a scroll area's own padding shorthand. */
+html[data-design] .composer-clearance {
+  padding-block-end: var(--composer-clearance, 198px);
+  scroll-padding-block-end: var(--composer-clearance, 198px);
+}
+
+/* ── The "Try" row ────────────────────────────────────────────────────── */
+
+.composer-try {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  padding: 0 var(--sp-1) var(--sp-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-block-size: 48px;
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    translate var(--dur-2) var(--ease-out),
+    max-block-size var(--dur-3) var(--ease-out),
+    padding var(--dur-3) var(--ease-out);
+}
+
+.composer-try::-webkit-scrollbar {
+  display: none;
+}
+
+.composer-try[data-hidden='true'] {
+  opacity: 0;
+  translate: 0 6px;
+  pointer-events: none;
+}
+
+.composer-try-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  padding-inline-end: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+}
+
+.composer-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  max-inline-size: 240px;
+  border-radius: var(--r-full);
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.composer-chip:hover {
+  color: var(--fg);
+}
+
+.composer-chip {
+  block-size: 26px;
+  padding: 0 var(--sp-3);
+  background: var(--surface-glass);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.composer-chip[data-more='true'] {
+  color: var(--accent-text);
+  font-weight: var(--fw-semibold);
+  background: var(--accent-softer);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+/* ── The card ─────────────────────────────────────────────────────────── */
+
+.composer-card {
+  position: relative;
+  border-radius: var(--r-2xl);
+  transition:
+    box-shadow var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    translate var(--dur-3) var(--ease-out);
+}
+
+.composer-card {
+  background: var(--surface-glass);
+  backdrop-filter: blur(26px) saturate(1.5);
+  box-shadow: var(--shadow-dock);
+}
+
+.composer-card:hover {
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-dock);
+}
+
+.composer-card:focus-within {
+  box-shadow: 0 0 0 1px var(--accent-line), 0 0 0 4px var(--accent-soft), var(--shadow-dock);
+}
+
+.composer-card[data-state='error'] {
+  box-shadow: 0 0 0 1px var(--danger-line), var(--shadow-dock);
+}
+
+.composer-card[data-state='nokey']:focus-within {
+  box-shadow: 0 0 0 1px var(--warning-line), 0 0 0 4px var(--warning-soft), var(--shadow-dock);
+}
+
+.composer-card[data-drop-active='true'] {
+  box-shadow: 0 0 0 6px var(--accent-soft), 0 18px 40px -12px var(--accent-glow), var(--shadow-dock);
+}
+
+.composer-card[data-drop-active='true'] {
+  min-block-size: 112px;
+}
+
+/* No API key: the tools dim (they stay operable). */
+.composer-card[data-state='nokey'] :is(.composer-bar-start, .composer-tray) {
+  opacity: 0.45;
+  filter: saturate(0.4);
+}
+
+/* ── Status line ─────────────────────────────────────────────────────── */
+
+.composer-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 32px;
+  margin: 6px 6px 0;
+  padding-block: 4px;
+  padding-inline: 12px 6px;
+  border-radius: 16px;
+  font-size: var(--fs-xs);
+}
+
+.composer-notice[data-tone='busy'] {
+  color: var(--fg-muted);
+}
+
+.composer-notice[data-tone='note'] {
+  background: var(--surface-sunken);
+  color: var(--fg-muted);
+}
+
+.composer-notice[data-tone='danger'] {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.composer-notice[data-tone='warning'] {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.composer-notice-glyph {
+  display: inline-flex;
+  flex: none;
+}
+
+.composer-notice-text {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.composer-notice-text strong {
+  font-weight: var(--fw-semibold);
+}
+
+.composer-notice-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+/* Actions inside a tinted line take its colour, so they read on its fill in every theme. */
+.composer-notice[data-tone='danger'] .kit-btn:not([data-variant='primary']),
+.composer-notice[data-tone='warning'] .kit-btn:not([data-variant='primary']) {
+  color: inherit;
+  border-color: currentColor;
+  background: transparent;
+}
+
+/* The dismiss ✕ takes the line's colour too. */
+.composer-notice[data-tone='danger'] .kit-icon-btn,
+.composer-notice[data-tone='warning'] .kit-icon-btn {
+  color: inherit;
+}
+
+/* The busy line's end: "Esc to stop". */
+.composer-hint {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-2xs);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+/* ── The busy dots ───────────────────────────────────────────────────── */
+
+.composer-dots {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+}
+
+/* 4px and the accent's text strength, readable on Paper. */
+.composer-dots > span {
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: var(--r-full);
+  background: var(--accent-text);
+}
+
+/* ── The attachment tray ─────────────────────────────────────────────── */
+
+.composer-tray {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-3) 0;
+}
+
+.composer-tray-items {
+  display: flex;
+  flex: 1;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+  padding: 2px;
+  overflow-x: auto;
+}
+
+.composer-tray-actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-1h);
+}
+
+.composer-tray-add {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  color: var(--fg-muted);
+}
+
+.composer-tray-add:hover,
+.composer-tray-add[data-popup-open] {
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+}
+
+/* A thumbnail. The tag and the remove control sit over the media itself, so their scrim and
+   text are fixed rather than themed: they must read on any picture. */
+.composer-thumb {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.composer-thumb-open {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--fg-muted);
+}
+
+/* Inside the clipped tile, the focus ring is drawn inward so it is not cut off. */
+.composer-thumb .kit-focus:focus-visible {
+  outline-offset: -3px;
+}
+
+.composer-thumb-open :is(img, video) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.composer-thumb-tag {
+  position: absolute;
+  inset-inline-start: 4px;
+  inset-block-end: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+  background: rgba(0, 0, 0, 0.66);
+  color: #fff;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  font-family: var(--font-mono);
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.composer-thumb-remove {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: var(--r-full);
+  background: rgba(0, 0, 0, 0.66);
+  color: #fff;
+  transition:
+    opacity var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+  opacity: 0;
+}
+
+.composer-thumb:is(:hover, :focus-within) .composer-thumb-remove {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .composer-thumb-remove {
+    opacity: 1;
+  }
+}
+
+/* While a run is in flight its files stay put: the remove control is disabled and not drawn. */
+.composer-thumb-remove:disabled {
+  visibility: hidden;
+}
+
+/* ── The editor ──────────────────────────────────────────────────────── */
+
+.composer-editor {
+  display: block;
+  inline-size: 100%;
+  resize: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  /* The font size and line height are set inline from COMPOSER_METRICS (theme/layout.ts),
+     so the painted lines and the auto-grow arithmetic agree in every design. */
+  caret-color: var(--accent-text);
+  unicode-bidi: plaintext;
+  /* The frame draws the focus (its:focus-within ring above), as both prototypes do. */
+  outline: none;
+}
+
+.composer-editor::placeholder {
+  color: var(--fg-muted);
+}
+
+.composer-editor[readonly] {
+  cursor: default;
+}
+
+/* SVG Studio's field takes no input during a run. */
+.composer-editor:disabled {
+  color: var(--fg-muted);
+  cursor: not-allowed;
+}
+
+/* ── The action bar ──────────────────────────────────────────────────── */
+
+.composer-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1h) var(--sp-2) var(--sp-2);
+}
+
+.composer-bar-start,
+.composer-bar-end {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.composer-bar-start {
+  gap: 2px;
+}
+
+.composer-bar-end {
+  gap: var(--sp-1h);
+  margin-inline-start: auto;
+}
+
+/* A tool: 32px, a glyph and a label that collapses to a named icon button when narrow. */
+.composer-tool {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1h);
+  block-size: 32px;
+  min-inline-size: 32px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-full);
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.composer-tool:hover {
+  color: var(--fg);
+}
+
+.composer-tool[data-popup-open] {
+  background: var(--state-hover);
+  color: var(--fg);
+}
+
+.composer-tool[data-icon-only='true'] {
+  padding: 0;
+  inline-size: 32px;
+}
+
+/* Prompt Director's glyph: the accent text (the design's magic gradient strokes it where the
+   design has one, icon-glyphs/design-icon.tsx). */
+.composer-tool[data-accent-glyph='true'] svg {
+  color: var(--accent-text);
+}
+
+/* The magic role (composer.md §4): the label in --magic-text with a --magic-soft hover. The
+   tokens carry the difference, as the kit's magic button does: Workbench's magic hue, Signal's
+   and Stitch's accent text. */
+.composer-tool[data-magic='true'] {
+  color: var(--magic-text);
+}
+
+.composer-tool[data-magic='true']:hover {
+  background: var(--magic-soft);
+  color: var(--magic-text);
+}
+
+.composer-tool[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+/* The + turns into an × while its menu is open. */
+.composer-tool[data-popup-open] .composer-plus {
+  rotate: 45deg;
+}
+
+.composer-plus {
+  transition: rotate var(--dur-2) var(--ease-out);
+}
+
+.composer-tool-tag {
+  padding: 0 4px;
+  border-radius: var(--r-xs);
+  background: var(--accent);
+  color: var(--fg-on-accent);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  line-height: 1.5;
+}
+
+/* ── Model pill ──────────────────────────────────────────────────────── */
+
+.composer-model {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  block-size: 32px;
+  min-inline-size: 0;
+  max-inline-size: 220px;
+  padding-block: 0;
+  padding-inline: 6px var(--sp-2);
+  border-radius: var(--r-full);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: var(--fs-xs);
+  color: var(--fg);
+}
+
+.composer-model[data-warn='true'] {
+  box-shadow: inset 0 0 0 1px var(--warning-line);
+}
+
+.composer-model-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-model-more {
+  flex: none;
+  padding: 0 5px;
+  border-radius: var(--r-full);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  line-height: 1.5;
+}
+
+.composer-model-chevron {
+  flex: none;
+  color: var(--fg-muted);
+}
+
+.composer-model-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: var(--r-xs);
+  background: var(--state-active);
+  color: var(--fg);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+}
+
+/* ── Send / Stop ─────────────────────────────────────────────────────── */
+
+.composer-send {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--fg-on-accent);
+}
+
+/* The orbit ring sits 3px outside the button. The shared hover host (`.ripple-host` in
+   index.css, which loads after this file) clips its content, so the send button lets the
+   ring out with the higher specificity; a plain `.composer-send` rule lost the cascade and
+   hid the ring in both designs. */
+.composer-send.ripple-host {
+  overflow: visible;
+}
+
+.composer-send:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.composer-send[data-muted='true'] {
+  background: var(--state-active);
+  color: var(--fg-faint);
+  box-shadow: none;
+}
+
+.composer-send[data-role='stop'] {
+  background: var(--surface-inverse);
+  color: var(--fg-inverse);
+  box-shadow: none;
+}
+
+.composer-send svg {
+  stroke-width: 2.3;
+}
+
+.composer-send-orbit {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid transparent;
+  border-block-start-color: var(--accent);
+  border-inline-end-color: var(--accent);
+  border-radius: var(--r-full);
+  pointer-events: none;
+}
+
+/* The studios' labelled pill: "Generate" with the arrow after it (composer.md §2, Image
+   Studio). A ring orbiting a pill reads as a wobble,
+   so the wide Stop keeps its inverse fill and the card's generating edge instead. */
+.composer-send[data-wide='true'] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  inline-size: auto;
+  block-size: 36px;
+  padding-block: 0;
+  padding-inline: var(--sp-4) var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+
+.composer-send[data-wide='true'] .composer-send-text {
+  order: -1;
+}
+
+.composer-send[data-wide='true'] .composer-send-orbit {
+  display: none;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────── */
+
+.composer-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: 22px;
+  padding: 6px 6px 0;
+  font-size: var(--fs-2xs);
+  color: var(--fg-muted);
+}
+
+.composer-footer-end {
+  margin-inline-start: auto;
+}
+
+.composer-footer-pill {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sp-1);
+  block-size: 22px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-full);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.composer-footer-pill:hover {
+  color: var(--fg);
+}
+
+.composer-footer-pill[data-popup-open] {
+  background: var(--state-hover);
+  color: var(--fg);
+}
+
+.composer-footer-pill strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+
+/* ── Drop target ─────────────────────────────────────────────────────── */
+
+.composer-drop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface-overlay);
+  outline: 2px dashed var(--accent-text);
+  outline-offset: -6px;
+}
+
+.composer-drop-zone {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.composer-drop-glyph {
+  color: var(--accent-text);
+}
+
+.composer-drop-title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-text);
+}
+
+.composer-drop-sub {
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+}
+
+/* ── Container thresholds (mirror layout.ts CHAT_COMPOSER_FRAME) ─────── */
+
+@container composer (max-width: 600px) {
+  .composer-tool-label,
+  .composer-tool-tag {
+    display: none;
+  }
+
+  .composer-tool {
+    padding: 0;
+    inline-size: 32px;
+  }
+
+  .composer-model {
+    max-inline-size: 150px;
+  }
+}
+
+@container composer (max-width: 440px) {
+  .composer-model-name {
+    max-inline-size: 70px;
+  }
+}

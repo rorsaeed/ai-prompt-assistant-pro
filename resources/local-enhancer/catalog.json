@@ -1,0 +1,364 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "entries": [
+    {
+      "id": "llama_joycaption_beta_one",
+      "name": "Llama JoyCaption Beta One",
+      "description": "A captioning model on Llama 3.1 that describes pictures in detail. Kept for those who use it; the Gemma 4 and Qwen3.8 models see pictures too.",
+      "status": "older",
+      "legacy": {"index":0,"displayName":"Llama JoyCaption Beta One","variant":"llama-joycaption-beta-one"},
+      "downloadable": true,
+      "folder": "Llama_Joycaption_Beta_One_Hf_Llava_GGUF",
+      "files": [
+        {"role":"model","repository":"concedo/llama-joycaption-beta-one-hf-llava-mmproj-gguf","revision":"acfe6bf78ae4e411cd5c7c8f4a71ba01f26a5b97","path":"Llama-Joycaption-Beta-One-Hf-Llava-Q4_K.gguf","name":"Llama-Joycaption-Beta-One-Hf-Llava-Q4_K.gguf","size":4920735936,"sha256":"e8ae55dd07e61d541ab741d6ed63e7810192cea65d7ef8cda69b2a99fb06dc15"},
+        {"role":"mmproj","repository":"concedo/llama-joycaption-beta-one-hf-llava-mmproj-gguf","revision":"acfe6bf78ae4e411cd5c7c8f4a71ba01f26a5b97","path":"llama-joycaption-beta-one-llava-mmproj-model-f16.gguf","name":"llama-joycaption-beta-one-llava-mmproj-model-f16.gguf","size":877771808,"sha256":"94002cb5c354c7c9e538e64f37d593db9eceeca2e94573bae6cd3b2bd8bb1952"}
+      ],
+      "totalBytes": 5798507744,
+      "contextLength": 8192,
+      "minBuild": "b8683",
+      "memoryGb": null,
+      "tested": false,
+      "capabilities": {"images":true,"videoFrames":false,"audio":false,"thinks":false,"thinkingSwitch":false,"reasoningEfforts":[]}
+    },
+    {
+      "id": "qwen35_4b_abliterated",
+      "name": "Qwen3.5-4B Abliterated",
+      "description": "A small, fast Qwen3.5 4B that sees pictures and video frames, with thinking that can be switched on or off.",
+      "status": "current",
+      "legacy": {"index":1,"displayName":"Qwen3.5-4B Vision GGUF","variant":"qwen3.5-4b-vision"},
+      "downloadable": true,
+      "folder": "Qwen3_5_4B_Vision_GGUF",
+      "files": [
+        {"role":"model","repository":"bjivanovich/Qwen3.5-4B-Vision-GGUF","revision":"21356bb85c8726b94efc93d14246e0154ca071d5","path":"Qwen3.5-4B.Q4_K_M.gguf","name":"Qwen3.5-4B.Q4_K_M.gguf","size":2708804096,"sha256":"9e63c847c78bb282afbcce7b1c70fdb0eb0ecd752e3de1b8f96a49d745ef2069"},
+        {"role":"mmproj","repository":"bjivanovich/Qwen3.5-4B-Vision-GGUF","revision":"21356bb85c8726b94efc93d14246e0154ca071d5","path":"Qwen3.5-4B.BF16-mmproj.gguf","name":"Qwen3.5-4B.BF16-mmproj.gguf","size":675568864,"sha256":"d9657a491294b129899334a0f149fec65c20fcd61a07bc2c41b1b9cbe1e2fa06"}
+      ],
+      "totalBytes": 3384372960,
+      "contextLength": 32768,
+      "minBuild": "b8683",
+      "memoryGb": 5,
+      "tested": true,
+      "capabilities": {"images":true,"videoFrames":true,"audio":false,"thinks":false,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "qwen35_9b_abliterated",
+      "name": "Qwen3.5-9B Abliterated",
+      "description": "Qwen3.5 9B with vision: sees pictures and video frames, with thinking that can be switched on or off.",
+      "status": "current",
+      "legacy": {"index":2,"displayName":"Qwen3.5-9B Vision GGUF","variant":"qwen3.5-9b-vision"},
+      "downloadable": true,
+      "folder": "Qwen3_5_9B_Vision_GGUF",
+      "files": [
+        {"role":"model","repository":"plixplox/Qwen3.5-9B","revision":"84160f7e65a002017f27116638b793cda3849b48","path":"Qwen3.5-9B.Q4_K_M.gguf","name":"Qwen3.5-9B.Q4_K_M.gguf","size":5629108800,"sha256":"547566d46658cccf4915a740ec041153462c5a66d630e2e0604df8269b08c2d5"},
+        {"role":"mmproj","repository":"plixplox/Qwen3.5-9B","revision":"84160f7e65a002017f27116638b793cda3849b48","path":"Qwen3.5-9B.BF16-mmproj.gguf","name":"Qwen3.5-9B.BF16-mmproj.gguf","size":921704576,"sha256":"860e4d4228034351969f3859cb5d27b249a1ddf0731f877d8b9eb545e563b1b1"}
+      ],
+      "totalBytes": 6550813376,
+      "contextLength": 32768,
+      "minBuild": "b8683",
+      "memoryGb": null,
+      "tested": false,
+      "capabilities": {"images":true,"videoFrames":true,"audio":false,"thinks":false,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "gemma4_e4b",
+      "name": "Gemma 4 E4B",
+      "description": "Google’s Gemma 4 E4B, the default model: sees pictures and video frames and thinks when asked, for 8 GB cards.",
+      "status": "current",
+      "legacy": {"index":3,"displayName":"Gemma 4 E4B","variant":"gemma4-e4b"},
+      "downloadable": true,
+      "folder": "Gemma4_E4B",
+      "files": [
+        {"role":"chat_template","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"chat_template.jinja","name":"chat_template.jinja","size":18569,"sha256":"0a2c8073c878ab1da004bee933a998606537bbb62016310352c7285c3f01c5b5"},
+        {"role":"config","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"config.json","name":"config.json","size":5145,"sha256":"33b10c02df3c2e8536cf323d29d53262aaa2f4d11dbe19bc729373fbe90295d4"},
+        {"role":"config","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"generation_config.json","name":"generation_config.json","size":208,"sha256":"d4226bbe3117d2d253ba4609720ba82c6c4ce4627a9a6ae05387c78983ac03de"},
+        {"role":"config","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"processor_config.json","name":"processor_config.json","size":1689,"sha256":"32bdf45d2ad4cc29a0822ddd157a182de76644f0419a6228d151495256e9813c"},
+        {"role":"config","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"tokenizer.json","name":"tokenizer.json","size":32156428,"sha256":"91d9cf86906f78e197021fda88214d448e5c120665d0243a8e776e046986c6bc"},
+        {"role":"config","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"tokenizer_config.json","name":"tokenizer_config.json","size":3082,"sha256":"9f4fec4b1dc6ecddf8f4a92e9caea5971c0e67d81309f3f9066a2bee8c362633"},
+        {"role":"model","repository":"lmstudio-community/gemma-4-E4B-it-GGUF","revision":"99210a71094c6aa8559f764e0cadedd7d89de94d","path":"gemma-4-E4B-it-Q4_K_M.gguf","name":"gemma-4-E4B-it-Q4_K_M.gguf","size":5335291936,"sha256":"0ffb122c8b6921f13cbc34186e052524d0b5803b17f4867b7197a561400b3770"},
+        {"role":"mmproj","repository":"lmstudio-community/gemma-4-E4B-it-GGUF","revision":"99210a71094c6aa8559f764e0cadedd7d89de94d","path":"mmproj-gemma-4-E4B-it-BF16.gguf","name":"mmproj-gemma-4-E4B-it-BF16.gguf","size":991551840,"sha256":"bdfc4935857658dfdc8d1adebfa3897c2fec8b3323410f4f73ade36d6efa02be"}
+      ],
+      "totalBytes": 6359028897,
+      "contextLength": 131072,
+      "minBuild": "b8683",
+      "memoryGb": null,
+      "tested": false,
+      "capabilities": {"images":true,"videoFrames":true,"audio":false,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "gemma4_26b_a4b",
+      "name": "Gemma 4 26B A4B",
+      "description": "Google’s Gemma 4 26B mixture of experts: sees pictures and video frames and thinks when asked, for 24 GB cards.",
+      "status": "current",
+      "legacy": {"index":4,"displayName":"Gemma 4 26B A4B","variant":"gemma4-26b-a4b"},
+      "downloadable": true,
+      "folder": "Gemma4_26B_A4B",
+      "files": [
+        {"role":"chat_template","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"chat_template.jinja","name":"chat_template.jinja","size":18683,"sha256":"ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"},
+        {"role":"config","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"config.json","name":"config.json","size":3815,"sha256":"ed0c1eb3633de771906e9ba004a44cc5635bcc06ee2062077c3d2e88a50707d3"},
+        {"role":"config","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"generation_config.json","name":"generation_config.json","size":208,"sha256":"d4226bbe3117d2d253ba4609720ba82c6c4ce4627a9a6ae05387c78983ac03de"},
+        {"role":"config","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"processor_config.json","name":"processor_config.json","size":1689,"sha256":"32bdf45d2ad4cc29a0822ddd157a182de76644f0419a6228d151495256e9813c"},
+        {"role":"config","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"tokenizer.json","name":"tokenizer.json","size":32169626,"sha256":"cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"},
+        {"role":"config","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"tokenizer_config.json","name":"tokenizer_config.json","size":3082,"sha256":"9f4fec4b1dc6ecddf8f4a92e9caea5971c0e67d81309f3f9066a2bee8c362633"},
+        {"role":"model","repository":"lmstudio-community/gemma-4-26B-A4B-it-GGUF","revision":"f6e6747823b2912661935db7e0009287c4838073","path":"gemma-4-26B-A4B-it-Q4_K_M.gguf","name":"gemma-4-26B-A4B-it-Q4_K_M.gguf","size":16796017248,"sha256":"e19514d9541344001cb7c8eaf88704b8bf2e5d8f4e9aac12402eed360cffdfc4"},
+        {"role":"mmproj","repository":"lmstudio-community/gemma-4-26B-A4B-it-GGUF","revision":"f6e6747823b2912661935db7e0009287c4838073","path":"mmproj-gemma-4-26B-A4B-it-BF16.gguf","name":"mmproj-gemma-4-26B-A4B-it-BF16.gguf","size":1194827744,"sha256":"85f81a6a844d2f63c0fa64fa0899758429df791adb3886cdf09974d7429d0a3e"}
+      ],
+      "totalBytes": 18023042095,
+      "contextLength": 262144,
+      "minBuild": "b8683",
+      "memoryGb": null,
+      "tested": false,
+      "capabilities": {"images":true,"videoFrames":true,"audio":false,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "gemma4_e4b_uncensored",
+      "name": "Gemma 4 E4B Uncensored",
+      "description": "TrevorJS’s uncensored Gemma 4 E4B, with Google’s projector and chat template: sees pictures and video frames.",
+      "status": "current",
+      "legacy": {"index":5,"displayName":"Gemma 4 E4B Uncensored","variant":"gemma4-e4b-uncensored"},
+      "downloadable": true,
+      "folder": "Gemma4_E4B_Uncensored",
+      "files": [
+        {"role":"chat_template","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"chat_template.jinja","name":"chat_template.jinja","size":18569,"sha256":"0a2c8073c878ab1da004bee933a998606537bbb62016310352c7285c3f01c5b5"},
+        {"role":"config","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"config.json","name":"config.json","size":5145,"sha256":"33b10c02df3c2e8536cf323d29d53262aaa2f4d11dbe19bc729373fbe90295d4"},
+        {"role":"config","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"generation_config.json","name":"generation_config.json","size":208,"sha256":"d4226bbe3117d2d253ba4609720ba82c6c4ce4627a9a6ae05387c78983ac03de"},
+        {"role":"config","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"processor_config.json","name":"processor_config.json","size":1689,"sha256":"32bdf45d2ad4cc29a0822ddd157a182de76644f0419a6228d151495256e9813c"},
+        {"role":"config","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"tokenizer.json","name":"tokenizer.json","size":32156428,"sha256":"91d9cf86906f78e197021fda88214d448e5c120665d0243a8e776e046986c6bc"},
+        {"role":"config","repository":"google/gemma-4-E4B-it","revision":"4ecc2ba63bcac23ba4a767fc87025b1450f84c9c","path":"tokenizer_config.json","name":"tokenizer_config.json","size":3082,"sha256":"9f4fec4b1dc6ecddf8f4a92e9caea5971c0e67d81309f3f9066a2bee8c362633"},
+        {"role":"mmproj","repository":"lmstudio-community/gemma-4-E4B-it-GGUF","revision":"99210a71094c6aa8559f764e0cadedd7d89de94d","path":"mmproj-gemma-4-E4B-it-BF16.gguf","name":"mmproj-gemma-4-E4B-it-BF16.gguf","size":991551840,"sha256":"bdfc4935857658dfdc8d1adebfa3897c2fec8b3323410f4f73ade36d6efa02be"},
+        {"role":"model","repository":"TrevorJS/gemma-4-E4B-it-uncensored-GGUF","revision":"771f130d4c49735ace331f68a80f7ae31387e51c","path":"gemma-4-E4B-it-uncensored-Q4_K_M.gguf","name":"gemma-4-E4B-it-uncensored-Q4_K_M.gguf","size":5335285280,"sha256":"b2a89ec2df7f13440c723fb3fda2c531696cbe8e20ed2f1122f97a43aaafcb50"}
+      ],
+      "totalBytes": 6359022241,
+      "contextLength": 131072,
+      "minBuild": "b8683",
+      "memoryGb": null,
+      "tested": false,
+      "capabilities": {"images":true,"videoFrames":true,"audio":false,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "gemma4_26b_a4b_uncensored",
+      "name": "Gemma 4 26B A4B Uncensored",
+      "description": "TrevorJS’s uncensored Gemma 4 26B mixture of experts, with Google’s projector and chat template, for 24 GB cards.",
+      "status": "current",
+      "legacy": {"index":6,"displayName":"Gemma 4 26B A4B Uncensored","variant":"gemma4-26b-a4b-uncensored"},
+      "downloadable": true,
+      "folder": "Gemma4_26B_A4B_Uncensored",
+      "files": [
+        {"role":"chat_template","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"chat_template.jinja","name":"chat_template.jinja","size":18683,"sha256":"ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"},
+        {"role":"config","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"config.json","name":"config.json","size":3815,"sha256":"ed0c1eb3633de771906e9ba004a44cc5635bcc06ee2062077c3d2e88a50707d3"},
+        {"role":"config","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"generation_config.json","name":"generation_config.json","size":208,"sha256":"d4226bbe3117d2d253ba4609720ba82c6c4ce4627a9a6ae05387c78983ac03de"},
+        {"role":"config","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"processor_config.json","name":"processor_config.json","size":1689,"sha256":"32bdf45d2ad4cc29a0822ddd157a182de76644f0419a6228d151495256e9813c"},
+        {"role":"config","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"tokenizer.json","name":"tokenizer.json","size":32169626,"sha256":"cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"},
+        {"role":"config","repository":"google/gemma-4-26B-A4B-it","revision":"4d7ae4984b7db7de8f8457170b3f1a419ee76d52","path":"tokenizer_config.json","name":"tokenizer_config.json","size":3082,"sha256":"9f4fec4b1dc6ecddf8f4a92e9caea5971c0e67d81309f3f9066a2bee8c362633"},
+        {"role":"mmproj","repository":"lmstudio-community/gemma-4-26B-A4B-it-GGUF","revision":"f6e6747823b2912661935db7e0009287c4838073","path":"mmproj-gemma-4-26B-A4B-it-BF16.gguf","name":"mmproj-gemma-4-26B-A4B-it-BF16.gguf","size":1194827744,"sha256":"85f81a6a844d2f63c0fa64fa0899758429df791adb3886cdf09974d7429d0a3e"},
+        {"role":"model","repository":"TrevorJS/gemma-4-26B-A4B-it-uncensored-GGUF","revision":"cedaddbd62e0f3a8a48886645f7d7c9c4df0a39a","path":"gemma-4-26B-A4B-it-uncensored-Q4_K_M.gguf","name":"gemma-4-26B-A4B-it-uncensored-Q4_K_M.gguf","size":16796011072,"sha256":"d482a5daba09e67c925359a1786c4c713d1c3bb35856d199cf296f7cf7bc6cb3"}
+      ],
+      "totalBytes": 18023035919,
+      "contextLength": 262144,
+      "minBuild": "b8683",
+      "memoryGb": 21.8,
+      "tested": true,
+      "capabilities": {"images":true,"videoFrames":true,"audio":false,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "gemma4_e2b_qat",
+      "name": "Gemma 4 E2B (QAT)",
+      "description": "Google’s smallest Gemma 4, quantisation-aware: fast, sees pictures and hears audio, for 8 GB cards.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "Gemma4_E2B_QAT",
+      "files": [
+        {"role":"model","repository":"google/gemma-4-E2B-it-qat-q4_0-gguf","revision":"675cff42a74c774d6cb76f76d8eacb49b48c9b93","path":"gemma-4-E2B_q4_0-it.gguf","name":"gemma-4-E2B_q4_0-it.gguf","size":3349516256,"sha256":"fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634"},
+        {"role":"mmproj","repository":"google/gemma-4-E2B-it-qat-q4_0-gguf","revision":"675cff42a74c774d6cb76f76d8eacb49b48c9b93","path":"gemma-4-E2B-it-mmproj.gguf","name":"gemma-4-E2B-it-mmproj.gguf","size":986833664,"sha256":"021059cce659fe7f9170d5599761d7bbaf644b798dab9503aca30dc43e6beb14"}
+      ],
+      "totalBytes": 4336349920,
+      "contextLength": 131072,
+      "minBuild": "b12921",
+      "memoryGb": 3.7,
+      "tested": true,
+      "setupRank": 4,
+      "capabilities": {"images":true,"videoFrames":true,"audio":true,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "gemma4_e4b_qat",
+      "name": "Gemma 4 E4B (QAT)",
+      "description": "Google’s own quantisation-aware Gemma 4 E4B: the default model’s family, smaller than its Q4_K_M, sees pictures and hears audio.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "Gemma4_E4B_QAT",
+      "files": [
+        {"role":"model","repository":"google/gemma-4-E4B-it-qat-q4_0-gguf","revision":"4b4a2c1d584be7264f87aac328a1bc739ce81b6c","path":"gemma-4-E4B_q4_0-it.gguf","name":"gemma-4-E4B_q4_0-it.gguf","size":5154941280,"sha256":"676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee"},
+        {"role":"mmproj","repository":"google/gemma-4-E4B-it-qat-q4_0-gguf","revision":"4b4a2c1d584be7264f87aac328a1bc739ce81b6c","path":"gemma-4-E4B-it-mmproj.gguf","name":"gemma-4-E4B-it-mmproj.gguf","size":991552256,"sha256":"7498a37cb619e55f2fcf87eb931f56e99389ed6d432e4c5c66110694c0d65578"}
+      ],
+      "totalBytes": 6146493536,
+      "contextLength": 131072,
+      "minBuild": "b12921",
+      "memoryGb": null,
+      "tested": false,
+      "setupRank": 3,
+      "capabilities": {"images":true,"videoFrames":true,"audio":true,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "ministral3_8b",
+      "name": "Ministral 3 8B",
+      "description": "Mistral’s 8B instruct model with vision and no thinking, for 8 GB cards.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "Ministral3_8B",
+      "files": [
+        {"role":"model","repository":"mistralai/Ministral-3-8B-Instruct-2512-GGUF","revision":"0102285ad796bd99af90f58de616092e5630e970","path":"Ministral-3-8B-Instruct-2512-Q4_K_M.gguf","name":"Ministral-3-8B-Instruct-2512-Q4_K_M.gguf","size":5198911904,"sha256":"33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761"},
+        {"role":"mmproj","repository":"mistralai/Ministral-3-8B-Instruct-2512-GGUF","revision":"0102285ad796bd99af90f58de616092e5630e970","path":"Ministral-3-8B-Instruct-2512-BF16-mmproj.gguf","name":"Ministral-3-8B-Instruct-2512-BF16-mmproj.gguf","size":858283168,"sha256":"e799380f596d152ff4026a72d409ecc89c96cd437676804bc3f2ab3bd6b486ec"}
+      ],
+      "totalBytes": 6057195072,
+      "contextLength": 32768,
+      "minBuild": "b13677",
+      "memoryGb": null,
+      "tested": false,
+      "capabilities": {"images":true,"videoFrames":false,"audio":false,"thinks":false,"thinkingSwitch":false,"reasoningEfforts":[]}
+    },
+    {
+      "id": "gemma4_e4b_uncensored_aggressive",
+      "name": "Gemma 4 E4B Uncensored Aggressive",
+      "description": "HauhauCS’s uncensored Gemma 4 E4B at 8-bit: sees pictures and hears audio, and does not think.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "Gemma4_E4B_Uncensored_Aggressive",
+      "files": [
+        {"role":"model","repository":"HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive","revision":"45b6a334b4bcd1d7f37179df58b3b1d66a184e5d","path":"Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Q8_K_P.gguf","name":"Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Q8_K_P.gguf","size":8133226464,"sha256":"a4c4177f9fd7e3f56522675afb742f079a53f9226195b7db5e9888c872f053da"},
+        {"role":"mmproj","repository":"HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive","revision":"45b6a334b4bcd1d7f37179df58b3b1d66a184e5d","path":"mmproj-Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-f16.gguf","name":"mmproj-Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-f16.gguf","size":990288832,"sha256":"debad39ab9c1152ab67695a674fb35e8375b2320c57bfd5075835d3ccb16c7db"}
+      ],
+      "totalBytes": 9123515296,
+      "contextLength": 131072,
+      "minBuild": "b13677",
+      "memoryGb": 8.6,
+      "tested": true,
+      "capabilities": {"images":true,"videoFrames":true,"audio":true,"thinks":false,"thinkingSwitch":false,"reasoningEfforts":[]}
+    },
+    {
+      "id": "gemma4_12b_qat",
+      "name": "Gemma 4 12B (QAT)",
+      "description": "Google’s 12B Gemma 4, quantisation-aware: sees pictures and hears audio, and thinks when asked, for 16 GB cards.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "Gemma4_12B_QAT",
+      "files": [
+        {"role":"model","repository":"google/gemma-4-12B-it-qat-q4_0-gguf","revision":"29d097773436b69ff9feafd636ab4cf873786537","path":"gemma-4-12b-it-qat-q4_0.gguf","name":"gemma-4-12b-it-qat-q4_0.gguf","size":6975879296,"sha256":"93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"},
+        {"role":"mmproj","repository":"google/gemma-4-12B-it-qat-q4_0-gguf","revision":"29d097773436b69ff9feafd636ab4cf873786537","path":"mmproj-gemma-4-12b-it-qat-q4_0.gguf","name":"mmproj-gemma-4-12b-it-qat-q4_0.gguf","size":175115616,"sha256":"cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7"}
+      ],
+      "totalBytes": 7150994912,
+      "contextLength": 131072,
+      "minBuild": "b12921",
+      "memoryGb": 11,
+      "tested": true,
+      "setupRank": 2,
+      "capabilities": {"images":true,"videoFrames":true,"audio":true,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "ministral3_14b",
+      "name": "Ministral 3 14B",
+      "description": "Mistral’s 14B instruct model with vision and no thinking, for 16 GB cards.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "Ministral3_14B",
+      "files": [
+        {"role":"model","repository":"mistralai/Ministral-3-14B-Instruct-2512-GGUF","revision":"74fac473c43357d7fb2671713608183cc72496d0","path":"Ministral-3-14B-Instruct-2512-Q4_K_M.gguf","name":"Ministral-3-14B-Instruct-2512-Q4_K_M.gguf","size":8239593024,"sha256":"824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613"},
+        {"role":"mmproj","repository":"mistralai/Ministral-3-14B-Instruct-2512-GGUF","revision":"74fac473c43357d7fb2671713608183cc72496d0","path":"Ministral-3-14B-Instruct-2512-BF16-mmproj.gguf","name":"Ministral-3-14B-Instruct-2512-BF16-mmproj.gguf","size":879258784,"sha256":"ab7616148b7081030fd38e410c9213ce8346a8b0588291c8ca279058e78cfae7"}
+      ],
+      "totalBytes": 9118851808,
+      "contextLength": 32768,
+      "minBuild": "b13677",
+      "memoryGb": null,
+      "tested": false,
+      "capabilities": {"images":true,"videoFrames":false,"audio":false,"thinks":false,"thinkingSwitch":false,"reasoningEfforts":[]}
+    },
+    {
+      "id": "gpt_oss_20b",
+      "name": "gpt-oss 20B",
+      "description": "OpenAI’s open 20B model: text only, always reasons before it answers, for 16 GB cards.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "GPT_OSS_20B",
+      "files": [
+        {"role":"model","repository":"ggml-org/gpt-oss-20b-GGUF","revision":"41e8a94d15d62070b36cf4553a0250717ecf46b8","path":"gpt-oss-20b-MXFP4.gguf","name":"gpt-oss-20b-MXFP4.gguf","size":12109566624,"sha256":"27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"}
+      ],
+      "totalBytes": 12109566624,
+      "contextLength": 32768,
+      "minBuild": "b13677",
+      "memoryGb": null,
+      "tested": false,
+      "capabilities": {"images":false,"videoFrames":false,"audio":false,"thinks":true,"thinkingSwitch":false,"reasoningEfforts":[]}
+    },
+    {
+      "id": "qwen38_27b",
+      "name": "Qwen3.8 27B",
+      "description": "Qwen’s newest dense model that fits a 24 GB card: sees pictures and video frames, thinks, with a reasoning effort.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "Qwen3_8_27B",
+      "files": [
+        {"role":"model","repository":"lmstudio-community/Qwen3.8-27B-GGUF","revision":"5a7da681f60570ab5b439a587e912d2e5eddb582","path":"Qwen3.8-27B-Q4_K_M.gguf","name":"Qwen3.8-27B-Q4_K_M.gguf","size":16810714336,"sha256":"e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520"},
+        {"role":"mmproj","repository":"lmstudio-community/Qwen3.8-27B-GGUF","revision":"5a7da681f60570ab5b439a587e912d2e5eddb582","path":"mmproj-Qwen3.8-27B-BF16.gguf","name":"mmproj-Qwen3.8-27B-BF16.gguf","size":931145856,"sha256":"97ba9d70e7407f08c880def231fd360a312c76d0053387733f10dcf6affd75a1"}
+      ],
+      "totalBytes": 17741860192,
+      "contextLength": 65536,
+      "minBuild": "b12921",
+      "memoryGb": 21.3,
+      "tested": true,
+      "setupRank": 1,
+      "capabilities": {"images":true,"videoFrames":true,"audio":false,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":["low","medium","xhigh"]}
+    },
+    {
+      "id": "gemma4_26b_a4b_qat",
+      "name": "Gemma 4 26B A4B (QAT)",
+      "description": "Google’s own quantisation-aware Gemma 4 26B mixture of experts, smaller than its Q4_K_M: sees pictures and video frames.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "Gemma4_26B_A4B_QAT",
+      "files": [
+        {"role":"model","repository":"google/gemma-4-26B-A4B-it-qat-q4_0-gguf","revision":"d1c082be9cf3c8a514acf63b8761f4b41935842e","path":"gemma-4-26B_q4_0-it.gguf","name":"gemma-4-26B_q4_0-it.gguf","size":14439363584,"sha256":"3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d"},
+        {"role":"mmproj","repository":"google/gemma-4-26B-A4B-it-qat-q4_0-gguf","revision":"d1c082be9cf3c8a514acf63b8761f4b41935842e","path":"gemma-4-26B-it-mmproj.gguf","name":"gemma-4-26B-it-mmproj.gguf","size":1194828160,"sha256":"a359953a076b877db30c31dbbb4c6d93b4a6e017ee5db5784247e4d4c0dd4f3b"}
+      ],
+      "totalBytes": 15634191744,
+      "contextLength": 131072,
+      "minBuild": "b12921",
+      "memoryGb": null,
+      "tested": false,
+      "capabilities": {"images":true,"videoFrames":true,"audio":false,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "gemma4_31b_qat",
+      "name": "Gemma 4 31B (QAT)",
+      "description": "Google’s largest dense Gemma 4, quantisation-aware: sees pictures and video frames, for 24 GB cards.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "Gemma4_31B_QAT",
+      "files": [
+        {"role":"model","repository":"google/gemma-4-31B-it-qat-q4_0-gguf","revision":"59dde24573e7e61570dba08b18a2e1fe246955ed","path":"gemma-4-31B_q4_0-it.gguf","name":"gemma-4-31B_q4_0-it.gguf","size":17651001568,"sha256":"179cfb99212709597eae5929112cfca677e1bbf566178b479ae1da0c4772874b"},
+        {"role":"mmproj","repository":"google/gemma-4-31B-it-qat-q4_0-gguf","revision":"59dde24573e7e61570dba08b18a2e1fe246955ed","path":"gemma-4-31B-it-mmproj.gguf","name":"gemma-4-31B-it-mmproj.gguf","size":1200726368,"sha256":"6bd60bdb958548b4093196d38744b0f2290c12503a3fddd7486bffa9c5eb07a4"}
+      ],
+      "totalBytes": 18851727936,
+      "contextLength": 32768,
+      "minBuild": "b12921",
+      "memoryGb": null,
+      "tested": false,
+      "capabilities": {"images":true,"videoFrames":true,"audio":false,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":[]}
+    },
+    {
+      "id": "supergemma4_26b_uncensored",
+      "name": "SuperGemma4 26B Uncensored",
+      "description": "Jiunsong’s fast, uncensored Gemma 4 26B mixture-of-experts fine-tune, with a Gemma 4 26B projector for pictures.",
+      "status": "current",
+      "downloadable": true,
+      "folder": "SuperGemma4_26B_Uncensored",
+      "files": [
+        {"role":"model","repository":"Jiunsong/supergemma4-26b-uncensored-gguf-v2","revision":"3ea8c452a2b136875c0c8b529612bed39c81e27a","path":"supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf","name":"supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf","size":16796015232,"sha256":"e773b0a209d48524f9d485bca0818247f75d7ddde7cce951367a7e441fb59137"},
+        {"role":"mmproj","repository":"llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF","revision":"382b5e6e0009dcb51be50c8301aeb1512442c449","path":"gemma-4-26B-A4B-it-mmproj-BF16.gguf","name":"gemma-4-26B-A4B-it-mmproj-BF16.gguf","size":1194828000,"sha256":"b3ee6c97d5a5bb1ae9eb93bf14c1d1b51a0179a45ac1076b195931814c759e1e"}
+      ],
+      "totalBytes": 17990843232,
+      "contextLength": 131072,
+      "minBuild": "b13677",
+      "memoryGb": 22.5,
+      "tested": true,
+      "capabilities": {"images":true,"videoFrames":true,"audio":false,"thinks":true,"thinkingSwitch":true,"reasoningEfforts":[]}
+    }
+  ]
+}

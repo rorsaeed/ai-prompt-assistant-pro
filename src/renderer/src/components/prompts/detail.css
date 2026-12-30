@@ -1,0 +1,234 @@
+/*
+ * detail: the prompt-library detail dialog (PromptLibraryDetail.tsx) and its
+ * media (PromptMedia.tsx).
+ *
+ * The dialog is the kit's Dialog, sized from the layout table (prompts.detailDialog); this
+ * file draws what goes inside it.
+ *
+ * One paint in every design: the category and the author as one wrapping row of badges, eyebrow
+ * section headings, the prompt in a sunken block with an inset ring, media tiles with an
+ * outer ring. The head keeps its
+ * actions, Favourite and Close, at its inline end. Colours, type, radii and shadows still
+ * follow the design through the tokens.
+ *
+ * The media chrome (the tile scrim) sits over pictures of
+ * any colour, so its darks and its white glyphs are fixed rather than themed, as Image
+ * Studio's and SVG Studio's tile bars are.
+ */
+
+/* ── Head ────────────────────────────────────────────────────────────── */
+
+.pld-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding-block: 18px var(--sp-3);
+  padding-inline: var(--sp-5) 14px;
+  border-block-end: 1px solid var(--line);
+}
+
+.pld-head-text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.pld-head .kit-dialog-title {
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.pld-head-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-block-start: -4px;
+}
+
+.pld-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: var(--sp-2);
+}
+
+/* ── Body ────────────────────────────────────────────────────────────── */
+
+.pld-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding-block-start: var(--sp-4);
+}
+
+.pld-section {
+  min-inline-size: 0;
+}
+
+/* An eyebrow. */
+.pld-section-title {
+  margin: 0 0 6px;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.pld-description {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-read);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pld-prompt {
+  margin: 0;
+  padding: var(--sp-3) 14px;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pld-prompt {
+  background-color: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+/* ── Foot ────────────────────────────────────────────────────────────── */
+
+.pld-actions-spacer {
+  flex: 1 1 auto;
+}
+
+/* ── Image strip and tiles ───────────────────────────────────────────── */
+
+.pld-strip {
+  display: flex;
+  gap: 10px;
+  padding: 1px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.pld-tile {
+  position: relative;
+  flex: none;
+  inline-size: 260px;
+  block-size: 200px;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background-color: var(--surface-sunken);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.pld-tile-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-subtle);
+}
+
+.pld-tile-img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.pld-tile-img[data-loaded='false'] {
+  opacity: 0;
+}
+
+/* The actions: on a scrim, revealed on hover, on keyboard focus within the tile, and always on
+   a touch screen. Hidden only by opacity, so every action stays in the tab order. */
+.pld-tile-actions {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  background-color: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.pld-tile:is(:hover, :focus-within) .pld-tile-actions[data-reveal='hover-focus'] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .pld-tile-actions[data-reveal='hover-focus'] {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pld-tile-actions {
+    transition: none;
+  }
+}
+
+/* A raised surface for the non-primary actions, so each reads on the scrim in both themes. */
+.pld-tile-actions .pld-media-btn:where([data-variant='outlined']) {
+  background-color: var(--surface-raised);
+  color: var(--fg);
+}
+
+.pld-tile-actions .pld-media-btn:where([data-variant='outlined']):hover:where(:not(:disabled)) {
+  background-color: var(--surface-muted);
+}
+
+/* The ring is white on the media's dark chrome, where the accent may not read. */
+.pld-tile-actions .kit-focus:focus-visible {
+  outline-color: #fff;
+}
+
+/* ── Lightbox ────────────────────────────────────────────────────────── */
+
+.pld-lightbox-img[data-loaded='false'] {
+  position: absolute;
+  opacity: 0;
+}
+
+/*
+ * An SVG preview drawn with a viewBox and no width has no natural size, so in the viewer's
+ * shrink-to-fit box it would lay out at 0 × 0. It gets a width; its viewBox gives the height.
+ */
+.pld-lightbox-img:is([src^='data:image/svg+xml'], [src$='.svg' i]) {
+  inline-size: min(960px, calc(100vw - 2 * var(--pld-viewer-gutter, var(--sp-6))));
+}
+
+.pld-lightbox-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-3);
+  border-radius: var(--r-full);
+  background-color: var(--surface-overlay);
+  box-shadow: var(--shadow-2);
+}
+
+.pld-lightbox-error {
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-8);
+  border-radius: var(--r-xl);
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+}

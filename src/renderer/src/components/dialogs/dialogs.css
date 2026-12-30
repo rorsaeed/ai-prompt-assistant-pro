@@ -1,0 +1,630 @@
+/*
+ * The command palette and the global dialogs (the measurements).
+ *
+ * Every colour is a contract token. The palette is one sheet in every design (
+ * Signal's): opaque, the blur on the scrim. Row and group-header heights are set inline from
+ * PALETTE_LAYOUT (theme/layout.ts), because the palette's scroll arithmetic reads the same
+ * numbers.
+ *
+ * The global dialogs, too, have one paint in every design — Signal's: cards,
+ * tiles, wells and the command field drawn with an inset ring instead of a border, the About
+ * mark filled with the accent. Colours, type, radii, shadows and control heights still follow
+ * the design through the tokens.
+ */
+
+/* ── Command palette ──────────────────────────────────────────────────────── */
+
+.kit-palette {
+  margin-block-start: 11vh;
+  margin-block-end: auto;
+}
+
+.pal-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  block-size: 52px;
+  padding-inline: var(--sp-4);
+  border-block-end: 1px solid var(--line);
+  transition: box-shadow var(--dur-1) var(--ease-out);
+}
+
+/* The field draws no outline of its own; the row under it takes an accent edge instead. */
+.pal-search:focus-within {
+  box-shadow: inset 0 -2px 0 0 var(--focus-ring);
+}
+
+.pal-search-glyph {
+  flex: none;
+  color: var(--fg-subtle);
+}
+
+.pal-input {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-lg);
+}
+
+.pal-input::placeholder {
+  color: var(--fg-subtle);
+}
+
+.pal-esc {
+  flex: none;
+}
+
+.pal-list {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-inline: 6px;
+}
+
+.pal-group {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  padding-block-end: var(--sp-1);
+  padding-inline: 10px;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.pal-row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--sp-3);
+  inline-size: 100%;
+  padding-inline: 10px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+.pal-row[aria-selected='true'] {
+  background-color: var(--state-selected);
+}
+
+.pal-row-glyph {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--r-sm);
+  background-color: var(--state-hover);
+  color: var(--fg-muted);
+}
+
+.pal-row[aria-selected='true'] .pal-row-glyph {
+  color: var(--accent-text);
+}
+
+.pal-row-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pal-row-label {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pal-row-sub {
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pal-empty {
+  margin: 0;
+  padding-block: 34px;
+  padding-inline: var(--sp-4);
+  color: var(--fg-subtle);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.pal-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  padding-block: var(--sp-2);
+  padding-inline: 14px;
+  border-block-start: 1px solid var(--line);
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+}
+
+.pal-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── The dialogs' shared head: optional glyph tile, title over a sub-line, close ── */
+
+.gd-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding-block: var(--sp-5) var(--sp-3);
+  padding-inline: var(--sp-5) 14px;
+}
+
+.gd-head-text {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.gd-head .kit-dialog-title {
+  padding: 0;
+}
+
+.gd-sub {
+  margin-block: var(--sp-1) 0;
+  margin-inline: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+}
+
+.gd-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--r-md);
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.gd-section-title {
+  margin-block: 0 var(--sp-2);
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.gd-divider {
+  block-size: 1px;
+  flex: none;
+  border: 0;
+  margin: 0;
+  background-color: var(--line);
+}
+
+/* A card in Signal's manner in every design: a ring plus shadow-1. */
+.gd-card {
+  border: 1px solid transparent;
+  border-radius: var(--r-lg);
+  background-color: var(--surface-raised);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-1);
+}
+
+/* ── Keyboard shortcuts ───────────────────────────────────────────────────── */
+
+.gd-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px 28px;
+}
+
+/* Two short sections sharing one column of the grid. */
+.gd-keys-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.gd-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-block-size: 28px;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+}
+
+.gd-key-row + .gd-key-row {
+  border-block-start: 1px solid var(--line);
+}
+
+.gd-key-caps {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+}
+
+.gd-pref {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  margin-block-start: var(--sp-4);
+  padding: var(--sp-3);
+}
+
+.gd-pref-label {
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+
+.gd-pref-help {
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+}
+
+/* ── About ────────────────────────────────────────────────────────────────── */
+
+.gd-about {
+  position: relative;
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  padding-block: var(--sp-8, 32px) var(--sp-6, 24px);
+  padding-inline: var(--sp-6, 24px);
+}
+
+.gd-about-close {
+  position: absolute;
+  inset-block-start: var(--sp-3);
+  inset-inline-end: var(--sp-3);
+}
+
+.gd-about-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 88px;
+  block-size: 88px;
+  /* The app icon fills the tile. The radius is the drawing's own corner
+     (58 of 256), so the shadow follows the icon's edge. */
+  border-radius: 22.65%;
+  box-shadow: var(--shadow-2);
+}
+
+.gd-about-name {
+  margin-block: var(--sp-5) var(--sp-2);
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+.gd-about-desc {
+  margin-block: var(--sp-5) var(--sp-6, 24px);
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-read);
+  text-align: center;
+  white-space: pre-line;
+}
+
+.gd-links {
+  display: flex;
+  inline-size: 100%;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-block: var(--sp-5);
+}
+
+.gd-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-block: var(--sp-3);
+  padding-inline: var(--sp-3) var(--sp-4);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    translate var(--dur-2) var(--ease-out);
+}
+
+.gd-link:hover {
+  background-color: var(--surface-muted);
+}
+
+.gd-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.gd-link-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.gd-link-label {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gd-link-sub {
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gd-chevron {
+  flex: none;
+  color: var(--fg-subtle);
+}
+
+.gd-fine {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+}
+
+/* ── Recommended Models ───────────────────────────────────────────────────── */
+
+.gd-models {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.gd-model {
+  display: flex;
+  overflow: hidden;
+}
+
+/* The VRAM tier stripe and badge read a status token per tier (data-tier). */
+.gd-model-stripe {
+  inline-size: 4px;
+  flex: none;
+}
+
+.gd-model[data-tier='heavy'] .gd-model-stripe {
+  background-color: var(--warning-text);
+}
+
+.gd-model[data-tier='mid'] .gd-model-stripe {
+  background-color: var(--danger-text);
+}
+
+.gd-model[data-tier='light'] .gd-model-stripe {
+  background-color: var(--success-text);
+}
+
+.gd-model-body {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.gd-model-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.gd-model-name {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.gd-model-desc {
+  margin-block: var(--sp-1) var(--sp-3);
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-read);
+}
+
+.gd-model-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.gd-command {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: var(--sp-2);
+  block-size: var(--control-h, 32px);
+  box-sizing: border-box;
+  padding-inline: var(--sp-2) 2px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  color: var(--fg-subtle);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.gd-command code {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.gd-gemini {
+  margin-block-start: var(--sp-3);
+  padding: var(--sp-4);
+  background-color: var(--accent-softer);
+  box-shadow:
+    0 0 0 1px var(--accent-line),
+    var(--shadow-1);
+}
+
+.gd-gemini-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin-block: var(--sp-2) var(--sp-4);
+  margin-inline: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gd-gemini-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+}
+
+.gd-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  flex: none;
+  border-radius: var(--r-full);
+  background-color: var(--accent-text);
+}
+
+.gd-label-strong {
+  margin-block: var(--sp-3) 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+/* ── The links ────────────────────────────────────────────────────────────── */
+
+/* ── Update ───────────────────────────────────────────────────────────────── */
+
+/* ── Legacy backend ───────────────────────────────────────────────────────── */
+
+/* ── Prompt Director ──────────────────────────────────────────────────────── */
+
+.gd-director-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.gd-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.gd-director-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.gd-director-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.gd-grid {
+  display: grid;
+  gap: var(--sp-2) var(--sp-3);
+  grid-template-columns: repeat(var(--gd-columns, 2), minmax(0, 1fr));
+}
+
+@container gd-director (max-width: 560px) {
+  .gd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gd-director {
+  container: gd-director / inline-size;
+}
+
+/* The video block: a warning-edged group, its title in the warning colour. */
+.gd-video {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--warning-line);
+  border-radius: var(--r-md);
+  background-color: var(--warning-soft);
+}
+
+.gd-video .gd-director-section-title {
+  color: var(--warning-text);
+}
+
+.gd-preview {
+  margin-block: var(--sp-1) 0;
+  min-block-size: 48px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-read);
+  white-space: pre-wrap;
+  user-select: text;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.gd-preview[data-empty='true'] {
+  color: var(--fg-subtle);
+}

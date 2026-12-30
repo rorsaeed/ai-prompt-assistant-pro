@@ -1,0 +1,386 @@
+/*
+ * The Local Enhancer dialogs: settings, runtime install and model download.
+ *
+ * Neither prototype draws them, so they are drawn from the kit: the shared dialog head
+ * (dialogs.css), eyebrow section titles between hairlines, kit sliders, chips, radios and
+ * switches. They have one paint in every design, Signal's: edges drawn as
+ * inset rings, values in the monospace face. Every colour is a contract token, and colours,
+ * type, radii and shadows still follow the design through the tokens.
+ */
+
+/* ── Settings form ────────────────────────────────────────────────────────── */
+
+.lx-head-text {
+  align-self: center;
+}
+
+.lx-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.lx-section {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* The eyebrow sits in the section's own gap, not above it. */
+.lx-section-title {
+  margin: 0;
+}
+
+.lx-row {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.lx-field {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+/* The model choice and the way to the model list, side by side. */
+.lx-model-row {
+  display: flex;
+  min-inline-size: 0;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+
+.lx-grow {
+  flex: 1 1 auto;
+}
+
+.lx-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.lx-field-label > svg {
+  flex: none;
+  color: var(--fg-subtle);
+}
+
+.lx-value {
+  flex: none;
+  color: var(--fg);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.lx-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lx-hint {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-ui);
+}
+
+.lx-error {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: var(--fs-xs);
+}
+
+.lx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.lx-build {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+
+/* A setting with a switch (or one action) at the inline end. */
+.lx-toggle-row {
+  display: flex;
+  min-inline-size: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.lx-toggle-row[data-disabled='true'] .lx-toggle-text {
+  opacity: 0.6;
+}
+
+.lx-toggle-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.lx-toggle {
+  flex: none;
+  padding-block-start: 2px;
+}
+
+/* What a switch or a radio reveals, set in from its parent by a guide line. */
+.lx-nested {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-inline-start: var(--sp-3);
+  border-inline-start: 2px solid var(--line);
+}
+
+.lx-radios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.lx-radios .kit-check-label {
+  align-items: flex-start;
+  padding-block: 2px;
+}
+
+.lx-radios .kit-radio {
+  margin-block-start: 2px;
+}
+
+.lx-radio-text {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+}
+
+.lx-radio-label {
+  color: var(--fg);
+  font-size: var(--fs-sm);
+}
+
+.lx-radio-hint {
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.lx-path {
+  margin: 0;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.lx-runtime {
+  overflow: hidden;
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Runtime install and model download ──────────────────────────────────── */
+
+/* The phase wrapper carries `data-phase` without adding a box between head, body and foot. */
+.lx-phase {
+  display: contents;
+}
+
+.lx-tile[data-tone='danger'] {
+  background-color: var(--danger-soft);
+  color: var(--danger-text);
+  box-shadow: inset 0 0 0 1px var(--danger-line);
+}
+
+.lx-lead {
+  margin: 0 0 var(--sp-3);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-read);
+}
+
+.lx-infos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lx-info {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  color: var(--fg);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-ui);
+}
+
+.lx-info-glyph {
+  flex: none;
+  margin-block-start: 1px;
+}
+
+.lx-info[data-tone='accent'] .lx-info-glyph {
+  color: var(--accent-text);
+}
+
+.lx-info[data-tone='warning'] .lx-info-glyph {
+  color: var(--warning-text);
+}
+
+.lx-info[data-tone='info'] .lx-info-glyph {
+  color: var(--info-text);
+}
+
+.lx-console {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/*
+ * An unknown fraction is a sheen that keeps moving along the whole track (the skeleton's motion),
+ * so it never reads as a bar that has stopped part of the way.
+ */
+.lx-progress[data-indeterminate='true'] .lx-progress-fill {
+  background: linear-gradient(110deg, var(--accent-soft) 30%, var(--accent) 50%, var(--accent-soft) 70%) 0 0 / 250%
+    100%;
+}
+
+.lx-log {
+  overflow: auto;
+  box-sizing: border-box;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: text;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.lx-log > p {
+  margin: 0;
+}
+
+.lx-log:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.lx-log-empty {
+  color: var(--fg-subtle);
+}
+
+.lx-error-pane {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--danger-line);
+  border-radius: var(--r-md);
+  background-color: var(--danger-soft);
+  color: var(--danger-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+/* ── Installing a CLI engine ───────────────────────────────── */
+
+/* ── Getting a CLI engine ready ────────────────────────────── */
+
+/* The steps that are missing, in order: a numbered mark each, joined by a line. */
+
+.lx-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-6);
+  padding-inline: var(--sp-5);
+  text-align: center;
+}
+
+.lx-done-disc {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--r-full);
+  background-color: var(--success-soft);
+  color: var(--success-text);
+}
+
+.lx-done-title {
+  margin: var(--sp-1) 0 0;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.lx-done-body {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ── The storage location, one control on the card, the page and the dialogs ── */
+
+.lx-storage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* The location named in a download dialog, with its Change… link. */
+.lx-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+  margin-block-start: var(--sp-3);
+}
+
+.lx-where-path {
+  min-inline-size: 0;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.lx-where-change {
+  margin-block-start: var(--sp-3);
+}

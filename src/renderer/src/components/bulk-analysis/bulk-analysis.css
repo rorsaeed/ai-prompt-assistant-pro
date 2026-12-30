@@ -1,0 +1,191 @@
+/*
+ * Bulk Analysis — one version in every design.
+ *
+ * The frame is Workbench's: Browse and Analyze sit in
+ * the header as small buttons, and the folder and the batch's progress sit on bordered cards.
+ * The results are Signal's: a grid of horizontal
+ * cards — a 96px square picture beside an index badge, the file name in mono with its Done /
+ * Failed chip, Copy and the prompt.
+ */
+
+.bulk-scroll {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-10);
+}
+
+.bulk-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-inline-size: 1120px;
+  margin-inline: auto;
+}
+
+/* ── The folder card ─────────────────────────────────────────────────── */
+
+.bulk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+
+.bulk-label {
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.bulk-folder-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-block-start: calc(var(--sp-2) * -1);
+}
+
+.bulk-folder-field {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-family: var(--font-mono);
+}
+
+.bulk-help {
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+.bulk-option-title {
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+}
+
+/* ── Progress and retry ──────────────────────────────────────────────── */
+
+.bulk-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+
+.bulk-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.bulk-progress-text {
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+.bulk-retry {
+  display: flex;
+}
+
+/* ── Results ─────────────────────────────────────────────────────────── */
+
+.bulk-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--sp-3);
+}
+
+/* A horizontal card, the picture beside the head and the text. */
+.bulk-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'thumb file actions'
+    'thumb text text';
+  grid-template-rows: auto 1fr;
+  gap: var(--sp-1h) var(--sp-3);
+  padding: 10px;
+  border-radius: var(--r-lg);
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.bulk-card-thumb {
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  grid-area: thumb;
+  aspect-ratio: 1;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--fg-muted);
+}
+
+.bulk-card-thumb img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.bulk-card-file {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+  grid-area: file;
+}
+
+.bulk-card-index,
+.bulk-card-status {
+  flex: none;
+}
+
+.bulk-card-status {
+  margin-inline-start: auto;
+}
+
+.bulk-card-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bulk-card-text {
+  min-inline-size: 0;
+  max-block-size: 5.9em;
+  overflow-y: auto;
+  grid-area: text;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.bulk-card-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  color: var(--danger-text);
+}
+
+.bulk-card-error > svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+
+.bulk-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  grid-area: actions;
+}

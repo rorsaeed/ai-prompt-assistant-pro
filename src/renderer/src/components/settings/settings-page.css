@@ -1,0 +1,427 @@
+/*
+ * The Settings page. One page in every design: coloured by contract tokens,
+ * sized by the type and spacing scales, laid out with logical properties. The rows follow
+ * API Settings' list (a bordered card of rows divided by lines) and the Workspace panel's
+ * label + hint + control rhythm.
+ */
+
+.settings-page {
+  display: grid;
+  block-size: 100%;
+  min-block-size: 0;
+  grid-template-columns: minmax(200px, 248px) minmax(0, 1fr);
+}
+
+/* ── the section list ─────────────────────────────────────────────────── */
+
+.settings-page-aside {
+  display: flex;
+  min-block-size: 0;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-block: var(--sp-5) var(--sp-3);
+  padding-inline: var(--sp-3);
+  border-inline-end: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.settings-page-heading {
+  margin: 0;
+  padding-inline: var(--sp-2);
+  color: var(--fg);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+.settings-page-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-page-tab {
+  display: flex;
+  min-block-size: 34px;
+  inline-size: 100%;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-1);
+  padding-inline: var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background-color: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  text-align: start;
+  cursor: default;
+}
+
+/* Inside a scrolling column an outward ring would be clipped, so it is drawn inside. */
+.settings-page-tab.kit-focus:focus-visible {
+  outline-offset: -2px;
+}
+
+.settings-page-tab:hover {
+  color: var(--fg);
+}
+
+.settings-page-tab[aria-selected='true'] {
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+}
+
+/* The state layer would tint a selected row twice. */
+.settings-page-tab[aria-selected='true']::before {
+  opacity: 0;
+}
+
+.settings-page-tab[aria-selected='true'] .settings-page-tab-icon {
+  color: var(--accent-text);
+}
+
+.settings-page-tab-icon {
+  flex-shrink: 0;
+}
+
+.settings-page-tab-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── the selected section, or the search's results ────────────────────── */
+
+.settings-page-main {
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.settings-page-content {
+  box-sizing: border-box;
+  max-inline-size: 820px;
+  padding-block: var(--sp-6) var(--sp-8);
+  padding-inline: var(--sp-8);
+}
+
+.settings-page-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.settings-page-panel-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.settings-page-title {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+.settings-page-description {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+}
+
+.settings-page-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.settings-page-group-title {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.settings-page-result-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.settings-page-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background-color: var(--surface-raised);
+}
+
+.settings-page-row {
+  display: flex;
+  min-block-size: 56px;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-block: var(--sp-3);
+  padding-inline: var(--sp-4);
+}
+
+.settings-page-row + .settings-page-row {
+  border-block-start: 1px solid var(--line);
+}
+
+.settings-page-row-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-page-row-label {
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+
+.settings-page-row-hint {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.settings-page-row-control {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* A control too wide for the row's end (a card grid, a list, a panel) sits under the text,
+   at the row's full width. */
+.settings-page-row[data-layout='block'] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-3);
+}
+
+.settings-page-row[data-layout='block'] .settings-page-row-control {
+  display: block;
+  min-inline-size: 0;
+}
+
+/* A short action under a block control's text. */
+.settings-page-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* A row of labelled fields under a block row's text: a studio's default. */
+.settings-page-fields {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+}
+
+.settings-page-field {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.settings-page-field-label {
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+/* A whole-number field at a row's end and its unit: the Advanced section. */
+.settings-page-number {
+  inline-size: 88px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-page-unit {
+  min-inline-size: 3.5em;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+/* A field's range message, in place of its row's hint while the text is out of range. */
+.settings-page-field-error {
+  color: var(--danger-text);
+}
+
+/* The current value of a picker row, on its button, kept to one line. */
+.settings-page-value {
+  max-inline-size: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-page-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+/* A path the page shows (the data folder, the default save folder): Windows paths read left to
+   right in either direction, and a long one breaks anywhere rather than overflowing. */
+.settings-page-path {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* The Storage & data section's usage table. Numbers sit at the inline end, so
+   they line up in either direction, with figures of one width. */
+.settings-page-storage-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.settings-page-storage-table th,
+.settings-page-storage-table td {
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-2);
+  text-align: start;
+}
+
+.settings-page-storage-table thead th {
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.settings-page-storage-table tbody th {
+  color: var(--fg);
+  font-weight: var(--fw-regular);
+}
+
+.settings-page-storage-table tbody tr,
+.settings-page-storage-table tfoot tr {
+  border-block-start: 1px solid var(--line);
+}
+
+.settings-page-storage-table tfoot th,
+.settings-page-storage-table tfoot td {
+  color: var(--fg);
+  font-weight: var(--fw-medium);
+}
+
+.settings-page-storage-table .settings-page-storage-number {
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.settings-page-storage-table tfoot .settings-page-storage-number {
+  color: var(--fg);
+}
+
+.settings-page-storage-table .settings-page-storage-open {
+  inline-size: 1%;
+  padding-block: 0;
+  text-align: end;
+}
+
+/*
+ * The Backup group's two dialogs: what an import would change, by section, and
+ * what a reset restores and keeps. Sized by the type scale and spaced by the one scale.
+ */
+.settings-page-backup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.settings-page-backup-lead {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.settings-page-backup-note {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+.settings-page-backup-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding-inline-start: var(--sp-5);
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+}
+
+/* The changes an import would make that are named one by one (a provider sent elsewhere, a guard lowered). */
+.settings-page-backup-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.settings-page-backup-warnings-lead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.settings-page-backup-warnings .settings-page-backup-list {
+  color: inherit;
+}
+
+/* The import's counts: one line per section, its count at the line's end. */
+.settings-page-backup-counts {
+  padding-inline-start: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding-block: var(--sp-1);
+  list-style: none;
+}
+
+.settings-page-backup-counts li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-inline: var(--sp-3);
+  padding-block: var(--sp-1);
+}
+
+.settings-page-backup-count {
+  color: var(--fg);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

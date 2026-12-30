@@ -1,0 +1,1562 @@
+/*
+ * The settings panel, the provider / model / system-prompt pickers and API Settings.
+ * One component tree (sidebar/*.tsx), two paints; per-design rules sit under:
+ * where(html[data-design=…]) so they weigh one class.
+ *
+ * Signal: Workspace is its inspector — a 44px head on the window chrome and the sections as
+ * rounded cards (a 60% raised fill inside a 1px ring) whose 38px header carries a summary of
+ * the section's value; model chips; the prompt list as a sunken well with Signal's radio; the
+ * two-pane model picker; master–detail API Settings (
+ * S screens.css:319-326).
+ * Workbench: the settings card — a 48px head and flat sections divided by lines with a count
+ * badge; models and prompts as checklist rows in a sunken box; the compact glass model picker;
+ * API Settings as rows divided by lines with a brand dot and a key badge (
+ * 518-572, 1141-1224).
+ *
+ * Colours are tokens only. The provider brand colour reaches this sheet as --brand, set by
+ * api-settings-parts.tsx from the dialog's data tables.
+ */
+
+/* ── Panel and head ───────────────────────────────────────────────────── */
+
+.settings-panel {
+  display: flex;
+  block-size: 100%;
+  min-block-size: 0;
+  flex-direction: column;
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+}
+
+.settings-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.settings-title {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(html[data-design='signal']) .settings-head {
+  block-size: 44px;
+  padding-inline: 10px var(--sp-2);
+}
+
+:where(html[data-design='signal']) .settings-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+}
+
+:where(html[data-design='workbench']) .settings-head {
+  min-block-size: 48px;
+  padding-inline: var(--sp-4) var(--sp-2);
+}
+
+:where(html[data-design='workbench']) .settings-title {
+  font-size: var(--fs-sm);
+}
+
+/* ── Quick strip: each design's pill ──────────────────────── */
+
+.settings-quick {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: var(--sp-1h);
+  padding-block: 0 var(--sp-2);
+}
+
+:where(html[data-design='signal']) .settings-quick {
+  padding-inline: 10px var(--sp-2);
+}
+
+:where(html[data-design='workbench']) .settings-quick {
+  padding-inline: var(--sp-4);
+  padding-block-end: var(--sp-3);
+  border-block-end: 1px solid var(--line);
+}
+
+.settings-quick-pill {
+  display: inline-flex;
+  max-inline-size: 100%;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  cursor: default;
+  transition:
+    background-color var(--hover-dur) var(--ease-out),
+    box-shadow var(--hover-dur) var(--ease-out),
+    border-color var(--hover-dur) var(--ease-out),
+    color var(--hover-dur) var(--ease-out);
+}
+
+.settings-quick-pill:hover {
+  background-color: var(--state-hover);
+  color: var(--fg);
+}
+
+.settings-quick-pill[data-muted='true'] {
+  color: var(--fg-subtle);
+}
+
+.settings-quick-label {
+  min-inline-size: 0;
+  max-inline-size: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-quick-caret {
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+}
+
+:where(html[data-design='signal']) .settings-quick-pill {
+  block-size: 30px;
+  padding-inline: 10px var(--sp-2);
+  border-radius: var(--r-full);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+:where(html[data-design='signal']) .settings-quick-pill:hover {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+:where(html[data-design='workbench']) .settings-quick-pill {
+  block-size: 28px;
+  padding-inline: var(--sp-2);
+  border-color: var(--line);
+  border-radius: var(--r-md);
+  background-color: var(--surface-muted);
+}
+
+:where(html[data-design='workbench']) .settings-quick-pill:hover {
+  border-color: var(--line-strong);
+}
+
+/* ── Scroll area and sections ─────────────────────────────────────────── */
+
+.settings-scroll {
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+:where(html[data-design='signal']) .settings-scroll {
+  gap: var(--sp-1h);
+  padding-block: 0 var(--sp-2);
+  padding-inline: 10px var(--sp-2);
+}
+
+:where(html[data-design='workbench']) .settings-scroll {
+  padding-block: 0 var(--sp-3);
+  padding-inline: var(--sp-2);
+}
+
+.settings-section {
+  flex-shrink: 0;
+}
+
+:where(html[data-design='signal']) .settings-section {
+  border-radius: var(--r-lg);
+  background-color: color-mix(in srgb, var(--surface-raised) 60%, transparent);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+:where(html[data-design='workbench']) .settings-section {
+  border-block-end: 1px solid var(--line);
+}
+
+:where(html[data-design='workbench']) .settings-section:last-of-type {
+  border-block-end: 0;
+}
+
+.settings-section-head {
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+  gap: var(--sp-2);
+  box-sizing: border-box;
+  border: 0;
+  background-color: transparent;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-align: start;
+  cursor: default;
+  transition: background-color var(--hover-dur) var(--ease-out);
+}
+
+.settings-section-head:hover {
+  background-color: var(--state-hover);
+}
+
+.settings-section-icon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.settings-section-title {
+  min-inline-size: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-section-badge {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.settings-section-value {
+  min-inline-size: 0;
+  flex: 0 1 auto;
+  margin-inline-start: auto;
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-section-chev {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--fg-subtle);
+}
+
+:where(html[data-design='signal']) .settings-section-value ~ .settings-section-chev {
+  margin-inline-start: 0;
+}
+
+.settings-section-head[aria-expanded='true'] .settings-section-chev {
+  rotate: 180deg;
+}
+
+.settings-section-body {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(html[data-design='signal']) .settings-section-head {
+  block-size: 38px;
+  padding-inline: var(--sp-3) 10px;
+  border-radius: var(--r-lg);
+}
+
+:where(html[data-design='signal']) .settings-section-icon {
+  color: var(--fg-subtle);
+}
+
+:where(html[data-design='signal']) .settings-section-badge {
+  display: none;
+}
+
+:where(html[data-design='signal']) .settings-section-body {
+  gap: 10px;
+  padding-block: var(--sp-1) var(--sp-3);
+  padding-inline: var(--sp-3);
+}
+
+:where(html[data-design='workbench']) .settings-section-head {
+  min-block-size: 44px;
+  padding-block: var(--sp-3);
+  padding-inline: var(--sp-2);
+  border-radius: var(--r-md);
+}
+
+:where(html[data-design='workbench']) .settings-section-icon {
+  color: var(--fg-muted);
+}
+
+:where(html[data-design='workbench']) .settings-section-value {
+  display: none;
+}
+
+:where(html[data-design='workbench']) .settings-section-chev {
+  margin-inline-start: auto;
+}
+
+:where(html[data-design='workbench']) .settings-section-body {
+  gap: var(--sp-3);
+  padding-block: 0 var(--sp-4);
+  padding-inline: var(--sp-2);
+}
+
+/* ── Labels, rows and hints ───────────────────────────────────────────── */
+
+.settings-label-row {
+  display: flex;
+  min-block-size: 26px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.settings-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(html[data-design='signal']) .settings-label {
+  font-weight: var(--fw-medium);
+}
+
+:where(html[data-design='workbench']) .settings-label {
+  font-weight: var(--fw-semibold);
+}
+
+.settings-label-aside {
+  color: var(--fg-subtle);
+  font-weight: var(--fw-regular);
+}
+
+.settings-label-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.settings-route {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--fg-subtle);
+}
+
+.settings-route > .kit-field {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.settings-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.settings-switch-text {
+  min-inline-size: 0;
+}
+
+.settings-switch-title {
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+
+.settings-hint {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.settings-empty {
+  margin: 0;
+  padding: var(--sp-2);
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.settings-block {
+  inline-size: 100%;
+  justify-content: center;
+}
+
+.settings-button-row {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.settings-button-row > * {
+  min-inline-size: 0;
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+/* Signal's segment fills the row; Workbench's sits at the start. */
+:where(html[data-design='signal']) .settings-segment {
+  display: flex;
+}
+
+:where(html[data-design='signal']) .settings-segment .kit-segment {
+  flex: 1 1 0;
+}
+
+:where(html[data-design='workbench']) .settings-segment {
+  align-self: flex-start;
+}
+
+/* ── Status dots ─────────────────────────────────── */
+
+.settings-dot {
+  inline-size: 7px;
+  block-size: 7px;
+  flex-shrink: 0;
+  border-radius: var(--r-full);
+  background-color: var(--success-text);
+}
+
+:is(.settings-dot[data-status='nokey'], .settings-dot[data-status='cli-sign-in']) {
+  background-color: var(--warning-text);
+}
+
+:is(
+  .settings-dot[data-status='cli-missing'],
+  .settings-dot[data-status='cli-unknown'],
+  .settings-dot[data-status='cli-sign-in-unknown']
+) {
+  background-color: var(--fg-faint);
+}
+
+.settings-dot[data-status='cli-error'] {
+  background-color: var(--danger-text);
+}
+
+.settings-status-note {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+}
+
+:is(.settings-status-note[data-status='nokey'], .settings-status-note[data-status='cli-sign-in']) {
+  color: var(--warning-text);
+}
+
+.settings-status-note[data-status='cli-error'] {
+  color: var(--danger-text);
+}
+
+/* ── Models: chips (Signal's panel) or checklist rows ─────────────────── */
+
+.settings-models {
+  display: flex;
+  overflow-y: auto;
+}
+
+:where(html[data-design='signal']) .settings-models {
+  max-block-size: 220px;
+  flex-wrap: wrap;
+  gap: var(--sp-1h);
+  padding: 1px;
+}
+
+:where(html[data-design='workbench']) .settings-models {
+  max-block-size: 260px;
+  flex-direction: column;
+  gap: 1px;
+  padding: var(--sp-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+}
+
+.settings-model {
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  align-items: center;
+  gap: var(--sp-2);
+  box-sizing: border-box;
+  border: 0;
+  background-color: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  text-align: start;
+  cursor: default;
+  transition:
+    background-color var(--hover-dur) var(--ease-out),
+    box-shadow var(--hover-dur) var(--ease-out),
+    color var(--hover-dur) var(--ease-out);
+}
+
+.settings-model:hover {
+  background-color: var(--state-hover);
+  color: var(--fg);
+}
+
+.settings-model[aria-checked='true'] {
+  color: var(--fg);
+}
+
+.settings-model-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.settings-model-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-model-box {
+  display: flex;
+  inline-size: 16px;
+  block-size: 16px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  color: transparent;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+
+.settings-model[aria-checked='true'] .settings-model-box {
+  background-color: var(--accent);
+  color: var(--fg-on-accent);
+}
+
+/* A single choice (the agent's lead model) is a radio: the same box, drawn round in every design. */
+.settings-model[role='radio'] .settings-model-box {
+  border-radius: var(--r-full);
+}
+
+/* A fact under a model's name (a Local Enhancer model's context size; beside it). */
+.settings-model-note {
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Where a Built-in AI · Text model stands on this computer, at the row's end. */
+.settings-model-state {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-inline-start: auto;
+  color: var(--fg-muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+}
+
+.settings-model-state-glyph {
+  display: flex;
+}
+
+.settings-model-state:is([data-kind='here'], [data-kind='loaded']) {
+  color: var(--success-text);
+}
+
+.settings-model-state[data-kind='downloading'] {
+  color: var(--info-text);
+}
+
+.settings-model-state:is([data-kind='partial'], [data-kind='blocked']) {
+  color: var(--warning-text);
+}
+
+.settings-model-state[data-kind='failed'] {
+  color: var(--danger-text);
+}
+
+.settings-model-primary {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  padding-inline: 6px;
+  border-radius: var(--r-xs);
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  line-height: 18px;
+}
+
+/* Beside the state, which already stands at the row's end. */
+.settings-model-state + .settings-model-primary {
+  margin-inline-start: var(--sp-1);
+}
+
+/* A list row: the picker in both designs, and the panel in Workbench. */
+.settings-model[data-layout='list'] {
+  inline-size: 100%;
+  min-block-size: 30px;
+  border-radius: var(--r-sm);
+}
+
+:where(html[data-design='signal']) .settings-model[data-layout='list'] {
+  padding-block: 5px;
+  padding-inline: var(--sp-2);
+  font-family: var(--font-mono);
+}
+
+:where(html[data-design='signal']) .settings-model-box {
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+:where(html[data-design='signal']) .settings-model[aria-checked='true'] .settings-model-box {
+  box-shadow: none;
+}
+
+/* Signal's panel chip. */
+:where(html[data-design='signal']) .settings-model[data-layout='chips'] {
+  block-size: 26px;
+  padding-inline: 10px;
+  border-radius: var(--r-full);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+:where(html[data-design='signal']) .settings-model[data-layout='chips'] .settings-model-box {
+  display: none;
+}
+
+:where(html[data-design='signal']) .settings-model[data-layout='chips'][aria-checked='true'] {
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--accent-text);
+  font-weight: var(--fw-medium);
+}
+
+:where(html[data-design='workbench']) .settings-model {
+  inline-size: 100%;
+  min-block-size: 30px;
+  padding-block: 6px;
+  padding-inline: var(--sp-2);
+  border-radius: var(--r-sm);
+}
+
+:where(html[data-design='workbench']) .settings-model-box {
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-xs);
+}
+
+:where(html[data-design='workbench']) .settings-model[aria-checked='true'] .settings-model-box {
+  border-color: var(--accent);
+}
+
+/*
+ * Built-in AI · Text's models in two groups, in the picker and the panel: what is on this computer, then what
+ * can be downloaded, folded into one line. Each group and the fold keep a line of their own among Signal's chips.
+ */
+/* Only a place to hear the focus from: its groups are laid out by the list they are in. */
+.settings-model-runs {
+  display: contents;
+}
+
+.settings-model-run {
+  display: flex;
+  min-inline-size: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.settings-model-run-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-1h) var(--sp-1);
+  padding-inline: var(--sp-2);
+}
+
+.settings-model-run-count {
+  letter-spacing: 0;
+}
+
+.settings-model-run-empty {
+  margin: 0;
+  padding-block: var(--sp-1);
+  padding-inline: var(--sp-2);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+.settings-model-fold {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sp-1h);
+  box-sizing: border-box;
+  margin-block-start: var(--sp-1);
+  padding-block: var(--sp-1);
+  padding-inline: var(--sp-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background-color: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  text-align: start;
+  cursor: default;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+
+.settings-model-fold:hover {
+  background-color: var(--state-hover);
+  color: var(--fg);
+}
+
+/* As wide as the list, which would cut a ring drawn outside it at both ends. */
+.settings-model-fold.kit-focus:focus-visible {
+  outline-offset: -2px;
+}
+
+.settings-model-fold-caret {
+  display: flex;
+  transition: rotate var(--dur-2) var(--ease-out);
+}
+
+.settings-model-fold[aria-expanded='true'] .settings-model-fold-caret {
+  rotate: 90deg;
+}
+
+:where(html[data-design='signal']) .settings-models .settings-model-run {
+  inline-size: 100%;
+  flex-flow: row wrap;
+  gap: var(--sp-1h);
+}
+
+:where(html[data-design='signal']) .settings-models .settings-model-run-title {
+  inline-size: 100%;
+  padding-block: var(--sp-1) 0;
+  padding-inline: 1px;
+}
+
+:where(html[data-design='signal']) .settings-models .settings-model-fold {
+  margin-block-start: 0;
+  padding-inline: 1px;
+}
+
+/*
+ * A Signal chip shows the glyph; its words stay for a screen reader, as `sr-only` keeps them. A download keeps its
+ * percent in view: it is the progress, and its glyph is that of a model not downloaded.
+ */
+:where(html[data-design='signal']) .settings-model[data-layout='chips'] .settings-model-state:not([data-kind='downloading']) .settings-model-state-text {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.settings-models-manage {
+  align-self: flex-start;
+}
+
+/* ── Connection-failed card ───────────────────────────────────────────── */
+
+.settings-error {
+  padding-block: 10px;
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-md);
+  background-color: var(--danger-soft);
+  color: var(--danger-text);
+  font-size: var(--fs-xs);
+}
+
+:where(html[data-design='signal']) .settings-error {
+  box-shadow: inset 0 0 0 1px var(--danger-line);
+}
+
+:where(html[data-design='workbench']) .settings-error {
+  border: 1px solid var(--danger-line);
+}
+
+.settings-error-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  font-weight: var(--fw-semibold);
+}
+
+.settings-error-text {
+  margin-block: var(--sp-1h) 0;
+  margin-inline: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.settings-error-action {
+  margin-block-start: var(--sp-2);
+}
+
+/* ── System prompt list ───────────────────────────────────────────────── */
+
+.settings-prompt-list {
+  overflow-y: auto;
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.settings-prompt-list[data-dimmed='true'] {
+  opacity: 0.5;
+}
+
+:where(html[data-design='signal']) .settings-prompt-list {
+  max-block-size: 230px;
+  padding: 3px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+:where(html[data-design='workbench']) .settings-prompt-list {
+  max-block-size: 200px;
+  padding: var(--sp-1);
+  border: 1px solid var(--line);
+}
+
+.settings-prompt-category {
+  padding-block: var(--sp-2) var(--sp-1);
+  padding-inline: var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+}
+
+:where(html[data-design='signal']) .settings-prompt-category {
+  color: var(--accent-text);
+  letter-spacing: 0.05em;
+}
+
+:where(html[data-design='workbench']) .settings-prompt-category {
+  color: var(--fg-subtle);
+  letter-spacing: 0.04em;
+}
+
+.settings-prompt-row {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 28px;
+  align-items: center;
+  gap: var(--sp-2);
+  box-sizing: border-box;
+  padding-inline: var(--sp-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background-color: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  text-align: start;
+  cursor: default;
+  transition:
+    background-color var(--hover-dur) var(--ease-out),
+    color var(--hover-dur) var(--ease-out);
+}
+
+.settings-prompt-row:hover {
+  background-color: var(--state-hover);
+  color: var(--fg);
+}
+
+.settings-prompt-row[aria-checked='true'] {
+  color: var(--fg);
+  font-weight: var(--fw-medium);
+}
+
+:where(html[data-design='signal']) .settings-prompt-row {
+  padding-block: 3px;
+}
+
+:where(html[data-design='workbench']) .settings-prompt-row {
+  padding-block: 6px;
+}
+
+.settings-prompt-name {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The design's radio: Signal's ring that thickens; Workbench's filled circle. */
+.settings-radio {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border-radius: var(--r-full);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+
+:where(html[data-design='signal']) .settings-radio {
+  inline-size: 14px;
+  block-size: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+:where(html[data-design='signal']) [aria-checked='true'] > .settings-radio {
+  box-shadow: inset 0 0 0 4px var(--accent-text);
+}
+
+:where(html[data-design='workbench']) .settings-radio {
+  inline-size: 16px;
+  block-size: 16px;
+  border: 1.5px solid var(--line-strong);
+}
+
+:where(html[data-design='workbench']) [aria-checked='true'] > .settings-radio {
+  border-color: var(--accent);
+  background-color: var(--fg-on-accent);
+  box-shadow: inset 0 0 0 3.5px var(--accent);
+}
+
+/* ── Footer links ─────────────────────────────────────────────────────── */
+
+/* The link to the Settings page, centred under the last section. */
+.settings-all-link {
+  flex-shrink: 0;
+  align-self: center;
+  margin-block-start: var(--sp-2);
+}
+
+.settings-foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-block-start: auto;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+}
+
+:where(html[data-design='signal']) .settings-foot {
+  gap: var(--sp-1);
+  padding-block: 10px 2px;
+}
+
+:where(html[data-design='workbench']) .settings-foot {
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-block-start: 1px solid var(--line);
+}
+
+.settings-foot-sep {
+  inline-size: 1px;
+  block-size: 12px;
+  flex-shrink: 0;
+  background-color: var(--line-strong);
+}
+
+.settings-foot-version {
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ── Pickers (kit popover) ────────────────────────────────────────────── */
+
+.settings-picker {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-pop-provider {
+  min-inline-size: 240px;
+  padding: var(--sp-1);
+}
+
+.settings-pop-provider .kit-popover-title {
+  margin: 0;
+  padding-block: var(--sp-1h) var(--sp-1);
+  padding-inline: var(--sp-2);
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.settings-pop-prompt {
+  gap: var(--sp-2);
+  inline-size: min(352px, calc(100vw - 16px));
+  padding: var(--sp-2);
+}
+
+.settings-pop-prompt .kit-popover-title {
+  margin: 0;
+  padding-inline: var(--sp-1);
+}
+
+.settings-pop-prompt .settings-prompt-list {
+  max-block-size: min(360px, 52vh);
+}
+
+.settings-pop-model {
+  inline-size: min(520px, 94vw);
+  padding: 0;
+}
+
+.settings-picker-grid {
+  display: grid;
+  min-block-size: 0;
+  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.settings-picker-side {
+  max-block-size: min(520px, 68vh);
+  overflow-y: auto;
+  padding: var(--sp-1h);
+  border-inline-end: 1px solid var(--line);
+  background-color: color-mix(in srgb, var(--surface-sunken) 55%, transparent);
+}
+
+.settings-eyebrow {
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.settings-picker-side .settings-eyebrow {
+  padding-block: var(--sp-1h) var(--sp-1);
+  padding-inline: var(--sp-2);
+}
+
+.settings-picker-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* The CLI engines' heading inside a picker's one list. */
+.settings-picker-group {
+  padding-block: var(--sp-2) var(--sp-1);
+  padding-inline: var(--sp-2);
+}
+
+.settings-provider-row {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 28px;
+  align-items: center;
+  gap: var(--sp-2);
+  box-sizing: border-box;
+  padding-block: var(--sp-1);
+  padding-inline: var(--sp-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background-color: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  text-align: start;
+  cursor: default;
+  transition:
+    background-color var(--hover-dur) var(--ease-out),
+    color var(--hover-dur) var(--ease-out);
+}
+
+.settings-provider-row:hover:not(:disabled) {
+  background-color: var(--state-hover);
+  color: var(--fg);
+}
+
+.settings-provider-row[aria-checked='true'] {
+  background-color: var(--state-selected);
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+}
+
+.settings-provider-row:disabled {
+  opacity: 0.45;
+}
+
+.settings-provider-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In a short window the list gives up its height, never the row under it. */
+.settings-picker-main {
+  display: flex;
+  min-block-size: 0;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+}
+
+.settings-picker-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.settings-picker-title {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-picker-list {
+  display: flex;
+  min-block-size: 120px;
+  max-block-size: min(350px, 46vh);
+  flex-direction: column;
+  gap: 1px;
+  overflow-y: auto;
+}
+
+.settings-picker-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  padding-block-start: var(--sp-1h);
+  border-block-start: 1px solid var(--line);
+}
+
+.settings-picker-count {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── API Settings ─────────────────────────────────────────────────────── */
+
+.api-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding-inline-end: 14px;
+}
+
+.api-head > .kit-icon-btn {
+  margin-block-start: var(--sp-3);
+}
+
+.api-head-text {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  padding-block-end: var(--sp-3);
+}
+
+.api-head-text .kit-dialog-title {
+  padding-block-end: 0;
+}
+
+.api-head-sub {
+  margin-block: var(--sp-1) 0;
+  margin-inline: 0;
+  padding-inline: var(--sp-5);
+  color: var(--fg-subtle);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+/* The dialog's two groups: the providers that take a key, and the CLI engines. */
+.api-group + .api-group {
+  margin-block-start: var(--sp-6);
+}
+
+.api-group-head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  padding-block-end: var(--sp-2);
+}
+
+.api-group-text {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.api-group-title {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.api-group-sub {
+  margin-block: var(--sp-1) 0;
+  margin-inline: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.api-group-action {
+  flex-shrink: 0;
+}
+
+/* Full-width rows divided by lines, each opening in place. */
+.api-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.api-row + .api-row {
+  border-block-start: 1px solid var(--line);
+}
+
+.api-row-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-inline-end: var(--sp-2);
+}
+
+.api-row-main {
+  display: flex;
+  min-block-size: 48px;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-3) var(--sp-2);
+  border: 0;
+  background-color: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  text-align: start;
+  cursor: default;
+  transition: background-color var(--hover-dur) var(--ease-out);
+}
+
+.api-row:first-child .api-row-main {
+  border-start-start-radius: var(--r-lg);
+}
+
+.api-row-main:hover {
+  background-color: var(--state-hover);
+}
+
+.api-row-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.api-row-name {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sp-1h);
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+
+.api-row-name > span:first-child {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.api-row-sub {
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A provider switched off for the sidebar: struck through, in the subtle ink. */
+.api-row[data-hidden='true'] .api-row-name {
+  color: var(--fg-subtle);
+  text-decoration: line-through;
+}
+
+.api-row-badge,
+.api-row-chev {
+  flex-shrink: 0;
+}
+
+.api-row-chev {
+  color: var(--fg-subtle);
+}
+
+.api-row-main[aria-expanded='true'] .api-row-chev {
+  rotate: 180deg;
+}
+
+.api-brand-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  flex-shrink: 0;
+  border-radius: var(--r-full);
+  background-color: var(--brand);
+}
+
+.api-delete {
+  color: var(--danger-text);
+}
+
+.api-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-block: var(--sp-1) var(--sp-4);
+  padding-inline: var(--sp-3);
+}
+
+/* The open row's head: the brand tile beside the whole subtitle. */
+.api-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.api-brand-tile {
+  display: flex;
+  inline-size: 32px;
+  block-size: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-md);
+  background-color: color-mix(in srgb, var(--brand) 16%, transparent);
+  color: var(--brand);
+}
+
+.api-detail-sub {
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-sm);
+}
+
+.api-link {
+  align-self: flex-start;
+}
+
+.api-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.api-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.api-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.api-label-icon {
+  display: flex;
+  color: var(--fg-subtle);
+}
+
+.api-mono {
+  font-family: var(--font-mono);
+}
+
+.api-hint {
+  display: block;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+}
+
+.api-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-1h);
+  padding-block: var(--sp-2);
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+.api-note > svg {
+  flex-shrink: 0;
+  margin-block-start: 1px;
+  color: var(--fg-subtle);
+}
+
+.api-note > p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.api-error {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: var(--fs-xs);
+}
+
+/* Sign in and what comes with it: items of the row of actions they are in. */
+
+.api-group-action[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* Why a sign-in did not happen, on a line of its own under the state and its actions. */
+
+.api-detail > .api-hint,
+.api-field > .api-hint {
+  margin: 0;
+}
+
+/* Why a row's switch cannot be turned on, under the row whether it is open or closed. */
+.api-row-unavailable {
+  margin: 0;
+  padding-block-end: var(--sp-2);
+  /* Under the row's name: past the row's padding, the brand dot and its gap. */
+  padding-inline: calc(var(--sp-3) + 8px + var(--sp-2)) var(--sp-3);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+/* A vendor's terms, read and acknowledged before the engine can be switched on. */
+
+.api-add {
+  margin-inline-end: auto;
+}
+
+/* "Open in Settings" beside Close in the dialog's head. */
+.api-head > .api-head-link {
+  flex-shrink: 0;
+  margin-block-start: var(--sp-3);
+}
+
+/* The same content inline on the Settings page: the rows at the row's full width. */
+.api-inline {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* A custom provider's colour: native radios drawn as its brand dot. */
+.api-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.api-swatch {
+  inline-size: 24px;
+  block-size: 24px;
+  margin: 0;
+  flex-shrink: 0;
+  appearance: none;
+  border: 2px solid transparent;
+  border-radius: var(--r-full);
+  background-color: var(--brand);
+  background-clip: padding-box;
+  cursor: pointer;
+}
+
+.api-swatch:checked {
+  border-color: var(--fg);
+  box-shadow: inset 0 0 0 2px var(--surface-raised);
+}
+
+/*
+ * A narrow window stacks the model picker's two panes. API Settings needs no rule: its rows are
+ * one column at any width, and a row's subtitle ellipsises (the open row's head shows it whole).
+ */
+@media (max-width: 720px) {
+  .settings-picker-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .settings-picker-side {
+    max-block-size: 160px;
+    border-block-end: 1px solid var(--line);
+    border-inline-end: 0;
+  }
+}
+
+/*
+ * Rows of a list take focus the way the kit's menu items do: a fill on any focus,
+ * so the row a picker or API Settings focuses when it opens shows where focus is even when a
+ * pointer opened it. A chosen row, already filled, adds an inset accent line. The keyboard
+ * ring of kit-focus still draws on:focus-visible.
+ */
+:is(.settings-provider-row, .settings-prompt-row, .settings-model[data-layout='list']):focus {
+  background-color: var(--state-active);
+}
+
+:is(.settings-provider-row, .settings-prompt-row, .settings-model)[aria-checked='true']:focus {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+/* An API Settings row carries badges whose soft fills a focus fill would darken below AA, so it
+   takes the focus ring drawn inside its edge instead, on any focus. */
+.api-row-main:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}

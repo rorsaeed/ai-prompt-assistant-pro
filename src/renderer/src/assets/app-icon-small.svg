@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="256">
+      <stop offset="0" stop-color="#2D2B78"/>
+      <stop offset="1" stop-color="#141236"/>
+    </linearGradient>
+    <linearGradient id="ring" gradientUnits="userSpaceOnUse" x1="48" y1="48" x2="208" y2="208">
+      <stop offset="0" stop-color="#7C8CFF"/>
+      <stop offset="0.42" stop-color="#B25CF6"/>
+      <stop offset="0.72" stop-color="#F062B5"/>
+      <stop offset="1" stop-color="#FFA65C"/>
+    </linearGradient>
+    <linearGradient id="wand" gradientUnits="userSpaceOnUse" x1="92" y1="168" x2="130" y2="130">
+      <stop offset="0" stop-color="#F472B6"/>
+      <stop offset="0.5" stop-color="#DDD6FE"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#tile)"/>
+  <circle cx="128" cy="128" r="84" fill="none" stroke="url(#ring)" stroke-width="30"/>
+  <circle cx="128" cy="128" r="69" fill="#1C1950"/>
+  <path d="M92 168 130 130" fill="none" stroke="url(#wand)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M156 66Q163 93 190 100 163 107 156 134 149 107 122 100 149 93 156 66Z" fill="#FFC27A"/>
+</svg>

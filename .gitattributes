@@ -1,2 +1,4 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+
+# Bundled assets are read as they are: a checkout never rewrites their bytes.
+resources/** -text

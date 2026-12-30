@@ -1,0 +1,155 @@
+/*
+ * The studio screens (the measurements, Image Studio).
+ *
+ * The parts in StudioParts.tsx and the studio screens, Signal's in every design: one rule per part, coloured by the contract tokens, so the designs differ here only in
+ * their token values. Sizes JavaScript reads (the reference thumbnails, the video slots) come
+ * from theme/layout.ts; the @container threshold at the end mirrors
+ * composerFrame.studioLabelsHiddenAt, and tests/component/image-studio.test.tsx holds the two
+ * together.
+ *
+ * The scrim over a picture (the Preview hint) is fixed rather than themed: it must read on any
+ * image, as the composer's thumbnail tags do.
+ */
+
+/* ── Header ──────────────────────────────────────────────────────────── */
+
+.studio-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 48px;
+  padding: var(--sp-1) var(--sp-4);
+  border-block-end: 1px solid var(--line);
+}
+
+.studio-header-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  min-inline-size: 0;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+.studio-header-title {
+  overflow: hidden;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-header-sub {
+  overflow: hidden;
+  min-inline-size: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1h);
+}
+
+/* The line under the header when a studio's own provider is not available. */
+.studio-notice {
+  flex: none;
+  margin: 0;
+  padding-block: var(--sp-1h);
+  padding-inline: var(--sp-4);
+  border-block-end: 1px solid var(--warning-line);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-size: var(--fs-xs);
+}
+
+/* ── Feed ────────────────────────────────────────────────────────────── */
+
+.studio-scroll {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--sp-6);
+}
+
+/* ── Results ─────────────────────────────────────────────────────────── */
+
+/* Loading: the frame the picture will fill, shimmering, with a note on a solid chip. */
+.studio-loading {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 160px;
+  max-block-size: 450px;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.studio-loading-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.studio-loading-note {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-1);
+  color: var(--accent-text);
+}
+
+.studio-loading-title {
+  color: var(--accent-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.studio-loading-sub {
+  padding-block-start: 2px;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+/* ── Video results ────────────────────────────────────── */
+
+/*
+ * Video Studio's frame slots (composer.md §2, Video Studio): one slot per medium the mode
+ * accepts, joined by arrows that mirror under right-to-left: 44px rows with a 44×32 thumbnail
+ * and a caption. The box and thumbnail sizes come from layout.ts
+ * `composerFrame.videoSlot`, set inline.
+ */
+
+/* ── Composer: references, helpers, parameters ───────────────────────── */
+
+/* The top zone: the mode and the references. */
+.studio-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) var(--sp-3) 0;
+}
+
+/* ── Preserve Face presets ───────────────────────────────────────────── */
+
+/* ── Container thresholds (mirror layout.ts composerFrame) ───────────── */
+
+/* The Chat tools' 600px collapse does not reach the studio's helper chips; they keep their
+   labels down to studioLabelsHiddenAt. */
+
+/* studioLabelsHiddenAt 440 — the helper chips become 28px named icon buttons. */
+
+/* ── A local generator's settings in the composer ─────────────────────── */

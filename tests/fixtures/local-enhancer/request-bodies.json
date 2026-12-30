@@ -1,0 +1,137 @@
+{
+  "llama_joycaption_beta_one": {
+    "chat": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"llama_joycaption_beta_one\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7}",
+      "frames": null
+    },
+    "chatThinking": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"llama_joycaption_beta_one\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7}",
+      "frames": null
+    },
+    "bulkVideo": {
+      "refusal": "This model does not support video input. Choose one that takes video in Built-in AI · Text models."
+    }
+  },
+  "qwen35_4b_abliterated": {
+    "chat": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"qwen35_4b_abliterated\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": null
+    },
+    "chatThinking": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"qwen35_4b_abliterated\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":true}}",
+      "frames": null
+    },
+    "bulkVideo": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"qwen35_4b_abliterated\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert visual artist. You will receive a sequence of video frames. Synthesize them into one precise, visually rich image-generation prompt that captures the dominant scene, lighting, style, and mood of the clip as a whole. Do NOT list or describe individual frames. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gA/9k=\"}},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gB/9k=\"}},{\"type\":\"text\",\"text\":\"These are evenly-spaced frames from a video clip. Study them as a continuous Scene , Do NOT describe each frame individually.\"}]}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": {
+        "maxFrames": 30,
+        "fps": 2
+      }
+    }
+  },
+  "qwen35_9b_abliterated": {
+    "chat": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"qwen35_9b_abliterated\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": null
+    },
+    "chatThinking": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"qwen35_9b_abliterated\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":true}}",
+      "frames": null
+    },
+    "bulkVideo": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"qwen35_9b_abliterated\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert visual artist. You will receive a sequence of video frames. Synthesize them into one precise, visually rich image-generation prompt that captures the dominant scene, lighting, style, and mood of the clip as a whole. Do NOT list or describe individual frames. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gA/9k=\"}},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gB/9k=\"}},{\"type\":\"text\",\"text\":\"These are evenly-spaced frames from a video clip. Study them as a continuous Scene , Do NOT describe each frame individually.\"}]}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": {
+        "maxFrames": 30,
+        "fps": 2
+      }
+    }
+  },
+  "gemma4_e4b": {
+    "chat": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_e4b\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": null
+    },
+    "chatThinking": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_e4b\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":true}}",
+      "frames": null
+    },
+    "bulkVideo": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_e4b\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert visual artist. You will receive a sequence of video frames. Synthesize them into one precise, visually rich image-generation prompt that captures the dominant scene, lighting, style, and mood of the clip as a whole. Do NOT list or describe individual frames. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gA/9k=\"}},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gB/9k=\"}},{\"type\":\"text\",\"text\":\"These are evenly-spaced frames from a video clip. Study them as a continuous Scene , Do NOT describe each frame individually.\"}]}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": {
+        "maxFrames": 60,
+        "fps": 2
+      }
+    }
+  },
+  "gemma4_26b_a4b": {
+    "chat": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_26b_a4b\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": null
+    },
+    "chatThinking": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_26b_a4b\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":true}}",
+      "frames": null
+    },
+    "bulkVideo": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_26b_a4b\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert visual artist. You will receive a sequence of video frames. Synthesize them into one precise, visually rich image-generation prompt that captures the dominant scene, lighting, style, and mood of the clip as a whole. Do NOT list or describe individual frames. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gA/9k=\"}},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gB/9k=\"}},{\"type\":\"text\",\"text\":\"These are evenly-spaced frames from a video clip. Study them as a continuous Scene , Do NOT describe each frame individually.\"}]}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": {
+        "maxFrames": 60,
+        "fps": 2
+      }
+    }
+  },
+  "gemma4_e4b_uncensored": {
+    "chat": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_e4b_uncensored\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": null
+    },
+    "chatThinking": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_e4b_uncensored\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":true}}",
+      "frames": null
+    },
+    "bulkVideo": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_e4b_uncensored\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert visual artist. You will receive a sequence of video frames. Synthesize them into one precise, visually rich image-generation prompt that captures the dominant scene, lighting, style, and mood of the clip as a whole. Do NOT list or describe individual frames. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gA/9k=\"}},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gB/9k=\"}},{\"type\":\"text\",\"text\":\"These are evenly-spaced frames from a video clip. Study them as a continuous Scene , Do NOT describe each frame individually.\"}]}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": {
+        "maxFrames": 60,
+        "fps": 2
+      }
+    }
+  },
+  "gemma4_26b_a4b_uncensored": {
+    "chat": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_26b_a4b_uncensored\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": null
+    },
+    "chatThinking": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_26b_a4b_uncensored\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert cinematic director. Enhance the user request into one detailed, chronological video-generation prompt. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":\"a lighthouse at dusk\"}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":true}}",
+      "frames": null
+    },
+    "bulkVideo": {
+      "url": "http://127.0.0.1:47123/v1/chat/completions",
+      "body": "{\"model\":\"gemma4_26b_a4b_uncensored\",\"messages\":[{\"role\":\"system\",\"content\":\"You are an expert visual artist. You will receive a sequence of video frames. Synthesize them into one precise, visually rich image-generation prompt that captures the dominant scene, lighting, style, and mood of the clip as a whole. Do NOT list or describe individual frames. Keep it under 150 words and return only the enhanced prompt.\"},{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gA/9k=\"}},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9gB/9k=\"}},{\"type\":\"text\",\"text\":\"These are evenly-spaced frames from a video clip. Study them as a continuous Scene , Do NOT describe each frame individually.\"}]}],\"stream\":false,\"max_tokens\":900,\"temperature\":0.5,\"top_p\":0.8,\"cache_prompt\":true,\"seed\":7,\"chat_template_kwargs\":{\"enable_thinking\":false},\"reasoning_budget\":0}",
+      "frames": {
+        "maxFrames": 60,
+        "fps": 2
+      }
+    }
+  }
+}

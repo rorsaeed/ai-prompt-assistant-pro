@@ -1,0 +1,575 @@
+/*
+ * The Home dashboard: the original page from branch `main`, the same in every design.
+ * Nothing here keys on the design; the design and the theme reach the page
+ * only through tokens — its colours, its type scale and its radii.
+ *
+ * Every size JavaScript computes with (the content width, the paddings, the grid columns
+ * and row heights, the carousel's strip and card widths) comes from theme/layout.ts
+ * (`HOME_LAYOUT`); nothing here repeats one of them.
+ *
+ * The four things the original is liked for:
+ *   - coloured glyphs: every tile, capability, recent session and example carries its
+ *     feature hue as `--home-hue` (dashboard-data.ts ACCENT, data), and its glyph is drawn
+ *     in it. A dark theme shows a glyph's hue as it is; text in a hue, and everything in a
+ *     light theme, is mixed toward the text colour (`--home-ink-mix`, `--home-text-mix`), so
+ *     a glyph keeps 3:1 against its card and text in a hue keeps AA;
+ *   - the icon animation: a hovered tile grows on the spring and tilts its glyph
+ *     (`--hover-scale-tile`, `--hover-tilt` in motion.css, which reduced motion sets to rest);
+ *   - light transparency: the cards are the theme's raised surface at 62%, over the
+ *     animated canvas (DashboardBackground.tsx), with no blur, as on main;
+ *   - the glow: a soft shadow and an edge in the item's hue, stronger on hover.
+ */
+
+/* ── Frame ───────────────────────────────────────────────────────────── */
+
+.home-root {
+  position: relative;
+  block-size: 100%;
+  inline-size: 100%;
+  overflow: hidden;
+  /*
+   * A hue's share of a glyph and of text written in it, the rest being --fg. A dark theme
+   * draws a glyph in the hue itself and lightens text in a hue a little, so an 11px pill
+   * keeps AA on its own tint; a light theme darkens both.
+   */
+  --home-ink-mix: 100%;
+  --home-text-mix: 70%;
+  /* The glass card's edge: main's outline-variant at 24%, here the theme's line. */
+  --home-edge: color-mix(in srgb, var(--line) 60%, transparent);
+  /* `--home-cyan` arrives inline from HomeDashboard.tsx (ACCENT.cyan). */
+}
+
+:where(html[data-theme='light']) .home-root {
+  --home-ink-mix: 58%;
+  --home-text-mix: 46%;
+}
+
+.home-spacer {
+  flex: 1 1 auto;
+}
+
+/* The pull-to-refresh indicator, centred in either direction. */
+.home-refresh {
+  position: absolute;
+  inset-block-start: var(--sp-2);
+  inset-inline: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-2);
+  color: var(--accent-text);
+  pointer-events: none;
+}
+
+.home-refresh-glyph {
+  display: inline-flex;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────── */
+
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* The 74px round badge on a gradient from the accent to cyan. */
+.home-hero-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 74px;
+  block-size: 74px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: var(--r-full);
+  background-image: linear-gradient(
+    calc(90deg * var(--dir)),
+    color-mix(in srgb, var(--accent) 28%, transparent),
+    color-mix(in srgb, var(--home-cyan) 16%, transparent)
+  );
+  color: var(--accent-text);
+}
+
+/* The app's name in a gradient from the text colour through the accent to cyan. */
+.home-title {
+  margin-block-start: var(--sp-4);
+  background-image: linear-gradient(
+    calc(90deg * var(--dir)),
+    var(--fg),
+    var(--accent-text),
+    color-mix(in srgb, var(--home-cyan) var(--home-text-mix), var(--fg))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-bold);
+  line-height: 1.1;
+  -webkit-text-fill-color: transparent;
+}
+
+.home-tagline {
+  margin-block-start: var(--sp-2);
+  color: var(--fg-muted);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.12em;
+  line-height: var(--lh-ui);
+}
+
+.home-hero-action {
+  margin-block-start: var(--sp-5);
+}
+
+/* ── The first row: the setup card and Try a prompt ─────────── */
+
+/* ── Section heads ───────────────────────────────────────────────────── */
+
+.home-section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: var(--control-h);
+  margin-block-end: var(--sp-3);
+}
+
+.home-section-title {
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+
+.home-section-hint {
+  overflow: hidden;
+  min-inline-size: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Glass cards (`_GlassSurface`) ───────────────────────── */
+
+.home-grid {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.home-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--home-edge);
+  border-radius: var(--r-xl);
+  background-color: color-mix(in srgb, var(--surface-raised) 62%, transparent);
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--home-hue, var(--accent)) 6%, transparent);
+  color: var(--fg);
+  transition:
+    border-color var(--hover-dur) var(--ease-out),
+    box-shadow var(--hover-dur) var(--ease-out),
+    scale var(--hover-dur) var(--ease-spring);
+}
+
+/* What can be opened glows in its hue on hover, and on keyboard focus beside the ring. */
+:is(.home-tile, .home-cap, .home-recent-row, .home-example):is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--home-hue, var(--accent)) 45%, transparent);
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--home-hue, var(--accent)) 16%, transparent);
+}
+
+/* A glyph in its feature hue: tiles 38px, capabilities 30px, recent sessions 24px. */
+.home-glyph {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--home-hue, var(--accent)) var(--home-ink-mix), var(--fg));
+}
+
+/* ── Quick launch ────────────────────────────────────────────────────── */
+
+.home-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding-inline: var(--sp-3);
+  cursor: pointer;
+  text-align: center;
+}
+
+.home-tile:hover {
+  scale: var(--hover-scale-tile);
+}
+
+.home-tile .home-glyph {
+  transition: rotate var(--hover-dur) var(--ease-out);
+}
+
+/* The glyph tilts toward the reading direction. */
+.home-tile:hover .home-glyph {
+  rotate: calc(var(--hover-tilt) * var(--dir));
+}
+
+.home-tile-title {
+  overflow: hidden;
+  max-inline-size: 100%;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.015em;
+  line-height: var(--lh-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * What the tile's tool rests on now. It stands in the room under the title, outside the
+ * flow, so the glyph and the title are where they are on a tile without one, and where they were
+ * before the line came.
+ */
+.home-tile-status {
+  position: absolute;
+  inset-block-end: var(--sp-3);
+  inset-inline: var(--sp-2);
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-tile-status[data-tone='coming'] {
+  color: var(--accent-text);
+}
+
+.home-tile-status[data-tone='bad'] {
+  color: var(--danger-text);
+}
+
+/* ── Featured ────────────────────────────────────────────────────────── */
+
+.home-panel {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-6);
+}
+
+.home-featured-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.home-eyebrow {
+  color: color-mix(in srgb, var(--home-cyan) var(--home-text-mix), var(--fg));
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.12em;
+}
+
+.home-featured-title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-block-start: var(--sp-1h);
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.home-quote {
+  display: -webkit-box;
+  overflow: hidden;
+  min-block-size: 150px;
+  margin-block-start: var(--sp-6);
+  padding: var(--sp-5);
+  border: 1px solid var(--home-edge);
+  border-radius: var(--r-lg);
+  background-color: color-mix(in srgb, var(--surface) 32%, transparent);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-style: italic;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.01em;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-4);
+}
+
+/* The library an example comes from, tinted in its hue; upper-cased for display only. */
+.home-source {
+  --home-pill: var(--home-hue, var(--accent-text));
+  flex: none;
+  overflow: hidden;
+  max-inline-size: 50%;
+  padding: var(--sp-1h) var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--home-pill) 30%, transparent);
+  border-radius: var(--r-full);
+  background-color: color-mix(in srgb, var(--home-pill) 16%, transparent);
+  color: color-mix(in srgb, var(--home-pill) var(--home-text-mix), var(--fg));
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── Recent ──────────────────────────────────────────────────────────── */
+
+.home-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.home-recent-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  cursor: pointer;
+}
+
+/* The kind's colour bar at the row's start. */
+.home-recent-bar {
+  flex: none;
+  inline-size: 4px;
+  block-size: 46px;
+  margin-inline-end: var(--sp-0h);
+  border-radius: var(--r-full);
+  background-color: var(--home-hue, var(--accent));
+}
+
+.home-recent-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+}
+
+.home-recent-title {
+  overflow: hidden;
+  min-inline-size: 0;
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-recent-meta {
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-recent-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--fg-subtle);
+}
+
+.home-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+}
+
+.home-empty-glyph {
+  display: inline-flex;
+  flex: none;
+  color: var(--accent-text);
+}
+
+.home-empty-text {
+  flex: 1 1 auto;
+  color: var(--fg-muted);
+  font-size: var(--fs-md);
+  line-height: var(--lh-ui);
+}
+
+/* ── Capabilities ────────────────────────────────────────────────────── */
+
+/* The glyph at the top, the title and its line at the bottom. */
+.home-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-inline-size: 0;
+  padding: var(--sp-5);
+  cursor: pointer;
+  text-align: start;
+}
+
+.home-cap-text {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+}
+
+.home-cap-title {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-cap-body {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* ── Examples ────────────────────────────────────────────────────────── */
+
+/* The strip snaps to a card; a drag holds the snap off so the strip follows the pointer. */
+.home-carousel {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp-4);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: var(--sp-1) var(--sp-4);
+  padding-inline: var(--sp-0h);
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+
+.home-carousel[data-dragging='true'] {
+  scroll-snap-type: none;
+}
+
+.home-example {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  scroll-snap-align: start;
+}
+
+.home-example-preview {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  block-size: 132px;
+}
+
+.home-preview-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--home-hue, var(--accent)) 34%, transparent),
+    color-mix(in srgb, var(--surface-muted) 78%, transparent),
+    color-mix(in srgb, var(--home-cyan) 18%, transparent)
+  );
+  color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--home-hue, var(--accent)) var(--home-ink-mix), var(--fg)) 80%,
+    transparent
+  );
+}
+
+.home-preview-image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.home-preview-scrim {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--surface) 58%, transparent));
+}
+
+.home-example-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  min-block-size: 0;
+  padding: var(--sp-4);
+}
+
+.home-example-body .home-source {
+  max-inline-size: 100%;
+}
+
+.home-example-title {
+  overflow: hidden;
+  max-inline-size: 100%;
+  margin-block-start: var(--sp-0h);
+  color: var(--fg);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-example-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.home-example-actions {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-block-start: auto;
+}

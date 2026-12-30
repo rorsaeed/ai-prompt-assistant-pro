@@ -1,0 +1,32 @@
+{
+  "api_provider": "Ollama",
+  "google_api_key": "AIza-anchor-key-not-a-real-one",
+  "last_system_prompt_name": "My Own Prompt",
+  "theme_mode": "dark",
+  "theme_name": "forest",
+  "auto_system_prompt": false,
+  "history_panel_visible": true,
+  "history_panel_width": 412,
+  "settings_sidebar_collapsed": true,
+  "settings_sidebar_width": 380,
+  "history_density": "compact",
+  "history_view_mode": "folders",
+  "send_with_enter": false,
+  "providers": {
+    "Ollama": {
+      "api_base_url": "http://127.0.0.1:11434",
+      "selected_models": [],
+      "keep_alive": -1
+    },
+    "LM Studio": {
+      "api_base_url": "http://localhost:1234",
+      "selected_models": [],
+      "unload_after_response": false
+    },
+    "Google": {
+      "api_base_url": "https://generativelanguage.googleapis.com",
+      "selected_models": ["gemini-3-pro"],
+      "api_key": "AIza-anchor-google"
+    }
+  }
+}

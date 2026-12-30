@@ -1,0 +1,41 @@
+/* What a feature of the release version shows in its place. */
+.release-only {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  padding: 24px;
+}
+.release-only-card {
+  margin: auto;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.release-only-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-xl);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.release-only-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  color: var(--fg);
+}
+.release-only-text {
+  font-size: var(--fs-md);
+  color: var(--fg);
+}
+.release-only-note {
+  font-size: var(--fs-sm);
+  color: var(--fg-muted);
+}

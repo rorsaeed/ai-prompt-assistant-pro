@@ -1,0 +1,753 @@
+/*
+ * The Chat thread: messages, markdown, code, the foldable blocks, statistics,
+ * message actions, grouped answers, the Co-Creator card and the media tiles.
+ *
+ * One component tree (chat/Thread.tsx, chat/Markdown.tsx, chat/InteractiveCoCreatorBubble.tsx)
+ * and, one paint in every design — Signal's: 26px between messages, the
+ * user's raised bubble (radius 18, 6 at the tail), the assistant flat under an accent mark and
+ * a monospace model name, several answers side by side. Colours, type,
+ * radii and shadows still follow the design through the tokens. Only logical properties: the
+ * tail and the quote's edge mirror under right-to-left by themselves.
+ */
+
+/* ── Scroll area and column ───────────────────────────────────────────── */
+
+.chat-scroll {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--sp-6) var(--sp-6) var(--sp-6);
+}
+
+@media (max-width: 720px) {
+  .chat-scroll {
+    padding-inline: var(--sp-4);
+  }
+}
+
+.chat-thread {
+  container: chat-thread / inline-size;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: var(--reading-w);
+  margin-inline: auto;
+  gap: 26px;
+}
+
+/* ── Messages ─────────────────────────────────────────────────────────── */
+
+.chat-msg {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  color: var(--fg);
+}
+
+.chat-msg[data-role='user'] {
+  align-items: flex-end;
+  gap: var(--sp-1h);
+}
+
+.chat-msg[data-role='assistant'] {
+  gap: var(--sp-2);
+}
+
+/* The user's bubble: its tail is the block-end, inline-end corner, so it mirrors in RTL. */
+.chat-bubble {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  max-inline-size: min(84%, 640px);
+  padding: 10px 14px;
+  border-radius: 18px;
+  border-end-end-radius: var(--r-sm);
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--line);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-read);
+}
+
+.chat-msg-head {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* A 22px accent tile with the sparkles glyph. */
+.chat-ai-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  inline-size: 22px;
+  block-size: 22px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.chat-msg-model {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: calc(var(--fs-xs) * 0.94);
+}
+
+.chat-msg-body {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-answer-text {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-read);
+}
+
+.chat-thinking-placeholder {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  font-style: italic;
+}
+
+/* ── Markdown ─────────────────────────────────────────────────────────── */
+
+.chat-segments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+}
+
+.chat-prose {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-prose > * {
+  margin: 0;
+}
+
+.chat-prose > * + * {
+  margin-block-start: 0.75em;
+}
+
+.chat-prose :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.chat-prose > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+  margin-block-start: 1.1em;
+}
+
+.chat-prose h1 {
+  font-size: var(--fs-xl);
+}
+
+.chat-prose h2 {
+  font-size: 16px;
+}
+
+.chat-prose h3 {
+  font-size: var(--fs-md);
+}
+
+.chat-prose :is(h4, h5, h6) {
+  font-size: var(--fs-sm);
+}
+
+.chat-prose ul {
+  list-style: disc;
+}
+
+.chat-prose ol {
+  list-style: decimal;
+}
+
+.chat-prose :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: 1.3em;
+}
+
+.chat-prose li + li {
+  margin-block-start: 0.3em;
+}
+
+.chat-prose li > :is(ul, ol) {
+  margin-block-start: 0.3em;
+}
+
+.chat-prose li::marker {
+  color: var(--fg-subtle);
+}
+
+.chat-prose blockquote {
+  margin: 0;
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-size: var(--fs-md);
+}
+
+.chat-prose hr {
+  border: 0;
+  border-block-start: 1px solid var(--line);
+}
+
+.chat-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.chat-prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  border-radius: 5px;
+  background: var(--state-hover);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* An indented code block: the same well as a fenced one, without its header. */
+.chat-prose pre {
+  overflow-x: auto;
+  padding: var(--sp-3) 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface-inset);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.chat-table-wrap {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.chat-table-wrap table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.chat-table-wrap :is(th, td) {
+  padding: 7px 10px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.chat-table-wrap th {
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.chat-table-wrap tr:last-child td {
+  border-block-end: 0;
+}
+
+/* Compact prose: the model's reasoning, inside the Thinking block. */
+.chat-prose[data-compact='true'] {
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+/* ── Code blocks ──────────────────────────────────────────────────────── */
+
+.chat-code {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface-inset);
+  color: var(--fg);
+  border: 1px solid transparent;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.chat-code-head {
+  display: flex;
+  min-block-size: 34px;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-0h);
+  padding-inline: var(--sp-3) var(--sp-1);
+  border-block-end: 1px solid var(--line);
+}
+
+.chat-code-lang {
+  color: var(--fg-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+}
+
+.chat-code-copy[data-copied='true'] {
+  color: var(--accent-text);
+}
+
+.chat-code-body {
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  padding: var(--sp-3) 14px;
+  font-size: var(--fs-sm);
+}
+
+/* The design's syntax colours (tokens.md §2.8). */
+.syn-key {
+  color: var(--syntax-key);
+}
+
+.syn-string {
+  color: var(--syntax-string);
+}
+
+.syn-number {
+  color: var(--syntax-number);
+}
+
+.syn-keyword {
+  color: var(--syntax-keyword);
+}
+
+.syn-punct {
+  color: var(--syntax-punct);
+}
+
+/* ── Foldable blocks: Thinking, View Full JSON ────────────────────────── */
+
+/* An inset ring on the sunken surface at 60%. */
+.chat-fold {
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--surface-sunken) 60%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.chat-fold-head {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 32px;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-inline: 10px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+
+.chat-fold-head:hover {
+  background: var(--state-hover);
+  color: var(--fg);
+}
+
+.chat-fold-icon {
+  display: inline-flex;
+  color: var(--fg-subtle);
+}
+
+.chat-fold-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.chat-fold-chevron {
+  display: inline-flex;
+}
+
+.chat-fold[data-open='true'] .chat-fold-chevron {
+  transform: rotate(180deg);
+}
+
+.chat-fold-body {
+  padding: var(--sp-0h) var(--sp-3) var(--sp-3);
+}
+
+/* ── Generation statistics ────────────────────────────────────────────── */
+
+.chat-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) 14px;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+/* ── Media sent with a message ────────────────────────────────────────── */
+
+.chat-msg-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.chat-msg[data-role='user'] .chat-msg-media {
+  justify-content: flex-end;
+}
+
+.chat-media {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  inline-size: 104px;
+  block-size: 78px;
+  border-radius: var(--r-lg);
+  background: var(--surface-sunken);
+  cursor: zoom-in;
+}
+
+.chat-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  pointer-events: none;
+}
+
+.chat-media > :is(img, video) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.chat-media-placeholder {
+  display: grid;
+  inline-size: 100%;
+  block-size: 100%;
+  place-items: center;
+  color: var(--fg-muted);
+}
+
+.chat-media-play {
+  position: absolute;
+  inset-block-end: var(--sp-1h);
+  inset-inline-start: var(--sp-1h);
+  display: grid;
+  inline-size: 24px;
+  block-size: 24px;
+  place-items: center;
+  border-radius: var(--r-full);
+  background: var(--surface-inverse);
+  color: var(--fg-inverse);
+}
+
+/* ── Message actions ──────────────────────────────────────────────────── */
+
+/*
+ * Three icon buttons, each named by its aria-label and its tooltip: Copy, Regenerate (answers
+ * only), Delete. Shown on hover, on focus inside, under the last message, and always on touch.
+ */
+.chat-msg-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-0h);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.chat-msg:hover > .chat-msg-actions,
+.chat-msg:hover > .chat-msg-body > .chat-msg-actions,
+.chat-msg-actions:focus-within,
+.chat-msg-actions[data-last='true'] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .chat-msg-actions {
+    opacity: 1;
+  }
+}
+
+/* ── Several answers to one message ───────────────────────────────────── */
+
+.chat-answers {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.chat-answers-head {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.chat-answers-label {
+  flex: none;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.chat-answers-rule {
+  flex: 1 1 auto;
+  min-inline-size: var(--sp-4);
+  block-size: 1px;
+  background: var(--line);
+}
+
+/*
+ * Every answer of the group is shown at once, each a card: side by side when the column has
+ * room, stacked below that.
+ */
+.chat-answers-list {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sp-3);
+}
+
+@container chat-thread (min-width: 780px) {
+  .chat-answers-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.chat-answer {
+  min-inline-size: 0;
+  padding: 14px;
+  border-radius: var(--r-xl);
+  background: color-mix(in srgb, var(--surface-raised) 55%, transparent);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* A lone answer is drawn through the same wrappers as a group, which then generate no box. */
+.chat-answers[data-single='true'],
+.chat-answers[data-single='true'] .chat-answers-list,
+.chat-answers[data-single='true'] .chat-answer {
+  display: contents;
+}
+
+/* ── The Co-Creator card ──────────────────────────────────────────────── */
+
+.chat-cocreator {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--sp-4);
+  border-radius: var(--r-xl);
+  color: var(--fg);
+  /* Marked with the accent: an accent ring on the raised surface. */
+  border: 1px solid transparent;
+  background: var(--surface-raised);
+  box-shadow:
+    0 0 0 1px var(--accent-line),
+    var(--shadow-1);
+}
+
+.chat-cocreator-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.chat-cocreator-glyph {
+  display: inline-flex;
+  inline-size: 26px;
+  block-size: 26px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.chat-cocreator-title {
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+}
+
+.chat-cocreator-section {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.chat-cocreator-eyebrow {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.chat-cc-card {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-1h);
+  padding: 10px var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  border: 1px solid transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.chat-cc-row {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.chat-cc-toggle[data-on='true'] {
+  color: var(--accent-text);
+}
+
+.chat-cc-name {
+  min-inline-size: 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.chat-cc-card[data-disabled='true'] .chat-cc-name {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+.chat-cc-desc {
+  margin: 0;
+  overflow: hidden;
+  padding-inline-start: var(--sp-8);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-cc-attr {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1h);
+  padding-inline-start: var(--sp-8);
+}
+
+.chat-cc-attr-name {
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+.chat-cc-question {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.chat-cc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1h);
+}
+
+.chat-cc-answer {
+  inline-size: 100%;
+}
+
+.chat-cocreator-error {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.chat-cocreator-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.chat-cocreator-pending {
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-style: italic;
+}
+
+.chat-cocreator-refined {
+  inline-size: 100%;
+  resize: vertical;
+}
+
+/* ── The previews (ui/MediaViewer) ────────────────────────────────────── */
+
+.chat-viewer-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--surface-overlay);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+}
+
+.chat-viewer-title {
+  max-inline-size: 40vw;
+  overflow: hidden;
+  padding-inline: var(--sp-2) var(--sp-1);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

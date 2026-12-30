@@ -1,0 +1,607 @@
+/*
+ * The Studio's model Library: one window over the app, the kit dialog's chrome, its size from
+ * `layout.ts` (STUDIO_LIBRARY_LAYOUT, drawn inline). One version in every design: coloured by the contract tokens,
+ * laid out with logical properties.
+ */
+
+.slib-root {
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+}
+
+.slib-window {
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+/* ── Header ── */
+
+.slib-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-block: var(--sp-3);
+  padding-inline: var(--sp-4) var(--sp-3);
+  border-block-end: 1px solid var(--line);
+}
+
+.slib-head-icon {
+  display: inline-flex;
+  color: var(--accent-text);
+}
+
+.slib-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+/* Narrow, the search has a line of its own under the title, the tabs and Close. */
+.slib-head[data-narrow='true'] {
+  flex-wrap: wrap;
+}
+
+.slib-head[data-narrow='true'] .slib-tabs {
+  margin-inline-end: auto;
+}
+
+.slib-head[data-narrow='true'] .slib-search {
+  /* More than half, so it never stands on the first line, whichever tab is shown. */
+  flex-basis: 60%;
+  order: 1;
+}
+
+.slib-head[data-narrow='true'] > .kit-segmented {
+  order: 2;
+}
+
+.slib-title {
+  white-space: nowrap;
+}
+
+.slib-tabs {
+  display: inline-flex;
+  flex: none;
+  gap: var(--sp-1);
+}
+
+.slib-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1h);
+  padding-block: var(--sp-1h);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-md);
+  color: var(--fg-muted);
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.slib-tab:hover {
+  background-color: var(--state-hover);
+}
+
+.slib-tab[aria-selected='true'] {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* The tab's own part of the window. */
+.slib-panel {
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.slib-search {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-3) var(--sp-1);
+  min-block-size: 38px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+}
+
+.slib-search:focus-within {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.slib-search-glyph {
+  flex: none;
+  color: var(--fg-muted);
+}
+
+.slib-search-input {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  padding-block: var(--sp-2);
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-md);
+  outline: none;
+}
+
+.slib-search-input::placeholder {
+  color: var(--fg-subtle);
+}
+
+/* ── Understood words ── */
+
+/* ── Body: the list and the page ── */
+
+.slib-body {
+  position: relative;
+  display: grid;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(340px, 5fr) minmax(360px, 6fr);
+}
+
+/* The filters' column at the start, from `filtersFoldBelow` of the Library's own width. */
+.slib-body[data-filters='column'] {
+  grid-template-columns: var(--slib-filters-width) minmax(320px, 5fr) minmax(360px, 6fr);
+}
+
+.slib-filters-column {
+  min-block-size: 0;
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--line);
+}
+
+/* Narrower, they fold into a drawer over the list, at its start; not modal: Esc closes it before the Library. */
+.slib-drawer {
+  position: absolute;
+  z-index: var(--z-panel);
+  inset-block: 0;
+  inset-inline-start: 0;
+  overflow-y: auto;
+  inline-size: var(--slib-filters-width);
+  max-inline-size: 100%;
+  border-inline-end: 1px solid var(--line-strong);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-2);
+}
+
+.slib-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-block: var(--sp-3);
+  padding-inline: var(--sp-4) var(--sp-3);
+}
+
+.slib-filters-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.slib-filters-title {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.slib-facet {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.slib-facet-title {
+  padding: 0;
+  margin-block-end: var(--sp-1);
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.slib-facet-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slib-facet-option .kit-check-label {
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+}
+
+.slib-facet-option .kit-check-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+.slib-facet-label {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.slib-facet-count {
+  flex: none;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The sentence on its line, the way to switch it on under it: the column is too narrow for both on one. */
+
+.slib-filters-badge {
+  display: inline-flex;
+  min-inline-size: 18px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--sp-1);
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+}
+
+/* ── A way's next step ── */
+
+/* A step's buttons keep their words on one line ("Download · 586 KB"); the row wraps between buttons instead. */
+
+.slib-list-column {
+  display: flex;
+  min-block-size: 0;
+  min-inline-size: 0;
+  flex-direction: column;
+  border-inline-end: 1px solid var(--line);
+}
+
+.slib-list-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-4) var(--sp-3);
+}
+
+.slib-count {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+.slib-line {
+  margin: 0;
+  padding-block: var(--sp-1);
+  padding-inline: var(--sp-4);
+  color: var(--fg);
+  font-size: var(--fs-xs);
+}
+
+.slib-line-quiet {
+  color: var(--fg-muted);
+}
+
+/* The suggestions stand where the understood words do, under the search, while it is empty. */
+
+.slib-list {
+  container: slib-list / inline-size;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-block: 0 var(--sp-3);
+  padding-inline: var(--sp-2);
+}
+
+.slib-group-title {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-2);
+  background-color: var(--surface-overlay);
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.slib-group-count {
+  color: var(--fg-muted);
+  font-weight: var(--fw-medium);
+}
+
+.slib-row {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-block-end: 2px;
+  padding-block: var(--sp-1);
+  padding-inline: var(--sp-1) var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  color: var(--fg);
+  cursor: default;
+}
+
+.slib-row:hover {
+  background-color: var(--state-selected);
+}
+
+.slib-row[aria-selected='true'] {
+  border-color: var(--accent-line);
+  background-color: var(--accent-soft);
+}
+
+.slib-row[data-nested='true'] {
+  padding-inline-start: var(--sp-4);
+}
+
+.slib-row-main {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.slib-row-name {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sp-1);
+  font-weight: var(--fw-semibold);
+}
+
+/* The name is one run of text, its marked words inside it: only the text and the kind glyphs are the line's items. */
+.slib-row-name-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slib-row[data-row='way'] .slib-row-name {
+  font-weight: var(--fw-medium);
+}
+
+.slib-row-sub {
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slib-row-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+.slib-row-state {
+  min-inline-size: 7em;
+  text-align: end;
+}
+
+/* A narrow list (a small window, a larger interface) gives the line to the name: what stands at the end wraps under itself. */
+@container slib-list (inline-size < 460px) {
+  .slib-row-end {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-inline-size: 46%;
+    row-gap: 0;
+  }
+
+  .slib-row-state {
+    min-inline-size: 0;
+  }
+}
+
+.slib-mark {
+  border-radius: var(--r-sm);
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.slib-state-glyph {
+  display: inline-flex;
+  flex: none;
+  color: var(--fg-muted);
+}
+
+.slib-state-glyph[data-state='ready'] {
+  color: var(--success-text);
+}
+
+.slib-state-glyph:is([data-state='needs_key'], [data-state='partial'], [data-state='downloading'], [data-state='queued']) {
+  color: var(--warning-text);
+}
+
+.slib-state-glyph[data-state='failed'] {
+  color: var(--danger-text);
+}
+
+.slib-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding-block: 1px;
+  padding-inline: var(--sp-1h);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+}
+
+.slib-badge[data-tone='accent'] {
+  border-color: var(--accent-line);
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.slib-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-6) var(--sp-4);
+  padding-inline: var(--sp-4);
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+.slib-empty-title {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.slib-empty-body {
+  max-inline-size: 46ch;
+  margin: 0;
+  line-height: var(--lh-read);
+}
+
+.slib-empty-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+/* ── The model page ── */
+
+.slib-page {
+  display: flex;
+  min-block-size: 0;
+  min-inline-size: 0;
+  flex-direction: column;
+}
+
+.slib-page-empty {
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+.slib-page-scroll {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-block: var(--sp-4);
+  padding-inline: var(--sp-5);
+}
+
+/* ── The page in full ── */
+
+/* ── WanGP's files ── */
+
+/* ── Similar models ── */
+
+/* ── Pins ── */
+
+/* ── Compare ── */
+
+/* ── Foot ── */
+
+.slib-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-4);
+  border-block-start: 1px solid var(--line);
+  background-color: var(--surface-sunken);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+.slib-keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+/* ── On this computer ── */
+
+/* Positioned, so what is hidden for screen readers inside it scrolls with it instead of stretching the window. */
+.slib-computer {
+  position: relative;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  padding-block: var(--sp-4);
+  padding-inline: var(--sp-4);
+  overflow-y: auto;
+}
+
+.slib-computer-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-block-start: var(--sp-4);
+}
+
+.slib-computer-group {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background-color: var(--surface-raised);
+}
+
+/* A group whose lists are not read yet has nothing to frame. */
+.slib-computer-group:empty {
+  display: none;
+}

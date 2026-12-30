@@ -1,0 +1,58 @@
+{
+  "about": "llama.cpp's GitHub releases as the app reads them (GET /repos/ggml-org/llama.cpp/releases?per_page=30), cut to the fields the app needs: the tag, the draft and pre-release flags, and the Windows x64 archives' names, sizes and sha256 digests. Measured, never edited.",
+  "measured": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "path": "/repos/ggml-org/llama.cpp/releases?per_page=30",
+    "auth": "none"
+  },
+  "listing": [
+    {"tag":"b13677","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13676","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13675","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13673","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13672","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13671","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13669","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13668","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13667","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13666","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13665","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13664","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13663","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13662","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13661","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13660","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13656","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13655","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13654","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13649","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13648","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13647","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13646","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13645","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13644","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13643","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13642","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13641","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13640","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true},
+    {"tag":"b13639","draft":false,"prerelease":true,"cuda":["12.4","13.5"],"vulkan":true,"cpu":true}
+  ],
+  "newest": {
+    "tag": "b13677",
+    "draft": false,
+    "prerelease": true,
+    "assets": [{"name":"cudart-llama-bin-win-cuda-12.4-x64.zip","size":391443627,"digest":"sha256:8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6"},{"name":"cudart-llama-bin-win-cuda-13.5-x64.zip","size":426314199,"digest":"sha256:c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba"},{"name":"llama-b13677-bin-win-cpu-x64.zip","size":27768732,"digest":"sha256:48b3f5df8b5c3e69e063340dc39cb83c2221e5d4af49626605092202c5d663f0"},{"name":"llama-b13677-bin-win-cuda-12.4-x64.zip","size":409723234,"digest":"sha256:303ebca35c1d58a04d22d7038b3646123f23cee7ae35a33e9b52b4901bf61a81"},{"name":"llama-b13677-bin-win-cuda-13.5-x64.zip","size":241025686,"digest":"sha256:d058c05af51fd06ec9470d4c29f5067f0b2170093ca62d0ad71981e7e7b2b85e"},{"name":"llama-b13677-bin-win-openvino-2026.5.1-x64.zip","size":110756493,"digest":"sha256:e7d76d0d1022fd6e6a0e7024f091eb95fa6e9dee3709e39809997640aef567b8"},{"name":"llama-b13677-bin-win-rocm-10.0-x64.zip","size":456941449,"digest":"sha256:9586c01e08c7e30e14e167f83cd420e1c2c4782d57e73828200183eabbfc1240"},{"name":"llama-b13677-bin-win-sycl-x64.zip","size":179534148,"digest":"sha256:51aefc29edf1ebbe9957259b2d330cc010ff10bf89451910165437d6e846fef5"},{"name":"llama-b13677-bin-win-vulkan-x64.zip","size":31161336,"digest":"sha256:ad0749765e5532ad96b1eb20e8d35be9fcfeee3ff289a937b3d949df92ffc0da"}]
+  },
+  "installed": {
+    "tag": "b12921",
+    "request": {"method":"GET","path":"/repos/ggml-org/llama.cpp/releases/tags/b12921"},
+    "assets": [{"name":"cudart-llama-bin-win-cuda-12.4-x64.zip","size":391443627,"digest":"sha256:8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6"},{"name":"cudart-llama-bin-win-cuda-13.5-x64.zip","size":426314199,"digest":"sha256:c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba"},{"name":"llama-b12921-bin-win-cpu-x64.zip","size":25565632,"digest":"sha256:808655544475b6902463826516d6a7095e1c6f5cf10f13407dc73396006a5687"},{"name":"llama-b12921-bin-win-cuda-12.4-x64.zip","size":375052563,"digest":"sha256:add56ee19675cf7622dfcbe246a8ce2fbb25f8c3a09794f13c07a1eb67af670a"},{"name":"llama-b12921-bin-win-cuda-13.5-x64.zip","size":234253269,"digest":"sha256:dd5d768d35b606c438358d734bc8088946074d53aa07cc313fffb3c876f67238"},{"name":"llama-b12921-bin-win-openvino-2026.4.1-x64.zip","size":105789747,"digest":"sha256:3659adaed8ba9a498ed1ec4a467c686a0774024977f500e16cac05214c1ab606"},{"name":"llama-b12921-bin-win-rocm-10.0-x64.zip","size":314567504,"digest":"sha256:2b4fb146429ed0504649796ebbd49b257c0749e2c6e94e2d37a8da504e56d62e"},{"name":"llama-b12921-bin-win-sycl-x64.zip","size":174546789,"digest":"sha256:30ab4d4bc4bdeace16d7bc688f09410b622fb316a4cc4224a5272cff529f63f0"},{"name":"llama-b12921-bin-win-vulkan-x64.zip","size":38095523,"digest":"sha256:b81aca8bbebc6f1f8992e4c528e9251a56074cf8ee3d50f72bc7054b661f82c7"}]
+  },
+  "versions": [
+    {"tag":"b13677","backend":"cuda","exit":0,"output":["version: 1.2.0-dev (build 13677, commit bbc3aab97)","built with Clang 22.1.8 for Windows x86_64"]},
+    {"tag":"b13677","backend":"vulkan","exit":0,"output":["version: 1.2.0-dev (build 13677, commit bbc3aab97)","built with Clang 22.1.8 for Windows x86_64"]},
+    {"tag":"b13677","backend":"cpu","exit":0,"output":["version: 1.2.0-dev (build 13677, commit bbc3aab97)","built with Clang 22.1.8 for Windows x86_64"]},
+    {"tag":"b12921","backend":"cuda","exit":0,"output":["version: 1.1.0-dev (build 12921, commit 08dc1cea9)","built with Clang 22.1.8 for Windows x86_64"]}
+  ]
+}

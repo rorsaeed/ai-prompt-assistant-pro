@@ -1,0 +1,60 @@
+/*
+ * The Stitch skin: the look the Flutter build wore, restored over
+ * Signal's structure, refined rather than copied.
+ *
+ * Most of Stitch is tokens: its palettes (stitch-tokens.ts), the Mica backdrop
+ * and soft shadows (SKIN_COMPOSITE_TEMPLATES), its type and rounder corners
+ * (SKIN_STATIC_OVERRIDES). This file holds the few places where the old look
+ * differs in shape rather than in colour. Every rule is scoped to
+ * html[data-skin='stitch'], which outranks Signal's:where(…) rules, and
+ * overrides properties only; the markup is Signal's.
+ *
+ * Deliberately untouched: every prompt box. The composers (Chat, Image, Video,
+ * SVG) and the multi-line prompt fields (PromptFill's template, the Prompt
+ * Builder, the storyboard prompts) are Signal's, in Stitch's colours, at the
+ * user's request.
+ */
+
+/* ── navigation: the old Material indicator ─────────────────────────────── */
+
+/* A pill in the accent's soft tint, with the label and glyph in the accent,
+   instead of Signal's neutral row and edge bar. */
+html[data-skin='stitch'] .shell-nav-item {
+  border-radius: var(--r-full);
+}
+
+html[data-skin='stitch'] .shell-nav-item:hover:not([aria-selected='true']) {
+  background-color: var(--accent-softer);
+}
+
+html[data-skin='stitch'] .shell-nav-item[aria-selected='true'] {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: var(--fw-semibold);
+}
+
+html[data-skin='stitch'] .shell-nav-marker {
+  display: none;
+}
+
+/* ── single-line fields: the old filled inputs ──────────────────────────── */
+
+/* Filled with the surface container, edged with the palette's border, and a
+   2px accent edge on focus, as Flutter's InputDecorationTheme drew them. */
+html[data-skin='stitch'] :is(input, select, .kit-select-trigger).kit-field {
+  background-color: var(--surface-muted);
+}
+
+html[data-skin='stitch'] :is(input, select, .kit-select-trigger).kit-focus-field:focus {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 0 0 3px var(--accent-soft);
+}
+
+/* ── segmented controls: the accent carries the choice ──────────────────── */
+
+/* Not inside a composer: the SVG composer's Static / Animated toggle is part of
+   its prompt box, which stays Signal's. */
+html[data-skin='stitch'] .kit-segment[aria-checked='true']:not(.composer-dock *) {
+  color: var(--accent-text);
+}

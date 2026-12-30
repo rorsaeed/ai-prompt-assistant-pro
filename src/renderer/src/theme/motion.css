@@ -1,0 +1,603 @@
+/*
+ * The motion presets, as the measurements
+ *
+ * Each preset is one class with one implementation, the same in every design and skin: motion
+ * is unified on Workbench's set, so nothing in this file is keyed on a design.
+ * theme/motion.ts lists the classes. Durations and easings are the static tokens of
+ * design-tokens.css (--dur-1..4, --ease-*), which hold one value in both designs; the amounts
+ * below (how far a press shrinks, how far a hover lifts) are tokens too, so the one
+ * reduced-motion block at the end of this file can neutralise them all at once.
+ *
+ * Load order matters: main.tsx imports design-tokens.css, then this file, then index.css,
+ * so a Tailwind utility on the same element still wins over a preset at equal specificity
+ * and the reduced-motion overrides here win over the design blocks of design-tokens.css.
+ *
+ * Keyframes are prefixed apa- so they never collide with Tailwind's own (spin, pulse,
+ * bounce). Entrances share one keyframes, apa-enter, and exits one, apa-exit, whose start or
+ * end pose each preset sets through --enter-* / --exit-*. They animate the independent
+ * translate and scale properties, so a caller's own transform still composes.
+ */
+
+@property --angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+html[data-design] {
+  /* hover and press */
+  --hover-dur: var(--dur-2);
+  --press-dur: var(--dur-1);
+  --press-ease: var(--ease-out);
+  --press-scale-button: 0.97;
+  --press-scale-icon: 0.97;
+  --press-scale-tool: 0.97;
+  --press-scale-chip: 0.98;
+  --press-scale-card: 0.98;
+  --press-scale-nav: 0.9;
+  --press-scale-send: 0.94;
+  --lift-dur: var(--dur-2);
+  --lift-chip: -1px;
+  --lift-card: -2px;
+  --lift-drop: -2px;
+  /* spring */
+  --swatch-hover-scale: 1.1;
+  /* Home's quick-launch tile: it grows on the spring and tilts its glyph (main) */
+  --hover-scale-tile: 1.025;
+  --hover-tilt: 10.8deg;
+  /* drawer */
+  --drawer-shift: 24px;
+  --drawer-fade-dur: var(--dur-3);
+  /* panel */
+  --panel-props: width, opacity, margin, border-width;
+  /* focus */
+  --focus-dur: var(--dur-2);
+  /* spinner */
+  --spin-dur: 900ms;
+}
+
+/* ── hover, press, lift ─────────────────────────────────────────────────── */
+
+.motion-hover,
+.motion-press,
+.motion-lift-chip,
+.motion-lift-card,
+.motion-drop-lift {
+  transition-property: background-color, color, border-color, box-shadow, scale, translate;
+  transition-duration: var(--hover-dur), var(--hover-dur), var(--hover-dur), var(--hover-dur),
+    var(--press-dur), var(--lift-dur);
+  transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out),
+    var(--press-ease), var(--ease-out);
+}
+
+/*
+ * The state layer: --state-hover under the pointer, --state-active while pressed. It sits
+ * above the host's own background and below its content (the host isolates, the layer is
+ * at z-index -1), so it tints whatever fill the caller gave the control.
+ */
+.motion-hover {
+  position: relative;
+  isolation: isolate;
+}
+
+.motion-hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--state-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--hover-dur) var(--ease-out),
+    background-color var(--hover-dur) var(--ease-out);
+}
+
+.motion-hover:hover::before {
+  opacity: 1;
+}
+
+.motion-hover:is(:active, [data-pressed='true'])::before {
+  opacity: 1;
+  background-color: var(--state-active);
+}
+
+.motion-hover:is(:disabled, [data-disabled='true'])::before {
+  opacity: 0;
+}
+
+/* The press scale for each kind of control; a modifier class picks the kind. */
+.motion-press {
+  --press-scale: var(--press-scale-button);
+}
+
+.motion-press.motion-press-icon {
+  --press-scale: var(--press-scale-icon);
+}
+
+.motion-press.motion-press-tool {
+  --press-scale: var(--press-scale-tool);
+}
+
+.motion-press.motion-press-chip {
+  --press-scale: var(--press-scale-chip);
+}
+
+.motion-press.motion-press-card {
+  --press-scale: var(--press-scale-card);
+}
+
+.motion-press.motion-press-nav {
+  --press-scale: var(--press-scale-nav);
+}
+
+.motion-press.motion-press-send {
+  --press-scale: var(--press-scale-send);
+}
+
+.motion-press:is(:active, [data-pressed='true']):not(:disabled, [data-disabled='true']) {
+  scale: var(--press-scale);
+}
+
+.motion-lift-chip:hover:not(:disabled, [data-disabled='true']) {
+  translate: 0 var(--lift-chip);
+}
+
+.motion-lift-card:hover:not(:disabled, [data-disabled='true']) {
+  translate: 0 var(--lift-card);
+  box-shadow: var(--shadow-2);
+}
+
+/* drop-target: the composer lifts while files are dragged over it. */
+.motion-drop-lift[data-drop-active='true'] {
+  translate: 0 var(--lift-drop);
+}
+
+/* ── spring, focus, disclosure, panel, drawer ───────────────────────────── */
+
+.motion-spring {
+  transition:
+    translate var(--dur-3) var(--ease-spring),
+    scale var(--dur-3) var(--ease-spring);
+}
+
+/* A chevron turns with the independent rotate property, which composes with an RTL flip. */
+.motion-disclosure {
+  transition: rotate var(--dur-2) var(--ease-out);
+}
+
+.motion-panel {
+  transition-property: var(--panel-props);
+  transition-duration: var(--dur-3);
+  transition-timing-function: var(--ease-out);
+}
+
+/* A panel follows the pointer while its handle is dragged. */
+.motion-panel[data-resizing='true'] {
+  transition: none;
+}
+
+/*
+ * A drawer slides in from its own edge; Base UI marks the closed pose with
+ * data-starting-style / data-ending-style. Horizontal motion is multiplied by --dir.
+ */
+.motion-drawer-start,
+.motion-drawer-end {
+  transition-property: translate, opacity;
+  transition-duration: var(--dur-3), var(--drawer-fade-dur);
+  transition-timing-function: var(--ease-out);
+}
+
+.motion-drawer-start:is([data-starting-style], [data-ending-style]) {
+  translate: calc(-1 * var(--drawer-shift) * var(--dir)) 0;
+  opacity: 0;
+}
+
+.motion-drawer-end:is([data-starting-style], [data-ending-style]) {
+  translate: calc(var(--drawer-shift) * var(--dir)) 0;
+  opacity: 0;
+}
+
+/* ── entrances and exits ────────────────────────────────────────────────── */
+
+@keyframes apa-enter {
+  from {
+    opacity: 0;
+    translate: var(--enter-x, 0) var(--enter-y, 0);
+    scale: var(--enter-scale, 1);
+  }
+}
+
+@keyframes apa-exit {
+  to {
+    opacity: 0;
+    translate: var(--exit-x, 0) var(--exit-y, 0);
+    scale: var(--exit-scale, 1);
+  }
+}
+
+.motion-popover-in,
+.motion-popover-in-above,
+.motion-dialog-in,
+.motion-scrim-in,
+.motion-toast-in,
+.motion-page-in,
+.motion-item-in,
+.motion-attachment-in,
+.motion-status-in,
+.motion-tooltip-in {
+  --enter-x: 0px;
+  --enter-y: 0px;
+  --enter-scale: 1;
+  animation-name: apa-enter;
+  animation-duration: var(--dur-3);
+  animation-timing-function: var(--ease-out);
+}
+
+.motion-popover-in,
+.motion-popover-in-above {
+  transform-origin: var(--transform-origin, top center);
+}
+
+/* popover-in: it drops into place below its anchor, or rises above it. */
+.motion-popover-in {
+  --enter-y: -4px;
+  --enter-scale: 0.98;
+  animation-duration: var(--dur-2);
+}
+
+.motion-popover-in-above {
+  --enter-y: 6px;
+  --enter-scale: 0.98;
+  animation-duration: var(--dur-2);
+}
+
+/* dialog-in and its scrim. */
+.motion-dialog-in {
+  --enter-y: 10px;
+  --enter-scale: 0.98;
+}
+
+/*
+ * toast-in: on the spring over dur-3, from the edge the toast is anchored to. The toast host
+ * sits at the top, so the toast drops in from above.
+ */
+.motion-toast-in {
+  --enter-y: -12px;
+  --enter-scale: 0.96;
+  animation-timing-function: var(--ease-spring);
+}
+
+/* page-in: a screen arrives over dur-4. */
+.motion-page-in {
+  --enter-y: 6px;
+  animation-duration: var(--dur-4);
+}
+
+/* item-in: a message or a result that arrives. */
+.motion-item-in {
+  --enter-y: 8px;
+  animation-duration: var(--dur-4);
+}
+
+/* attachment-in: on the spring. */
+.motion-attachment-in {
+  --enter-scale: 0.85;
+  animation-timing-function: var(--ease-spring);
+}
+
+/* status-in: it drops in. */
+.motion-status-in {
+  --enter-y: -4px;
+  --enter-scale: 0.98;
+}
+
+/* tooltip: it fades and slides 2px over dur-2. */
+.motion-tooltip-in {
+  --enter-y: 2px;
+  animation-duration: var(--dur-2);
+}
+
+/* nav-marker: the current navigation item's marker does not animate. */
+.motion-nav-marker {
+  animation: none;
+}
+
+/* toast-out: it fades back toward its edge over dur-2 and is removed at 200ms (EXIT_REMOVE_MS). */
+.motion-toast-out {
+  --exit-y: -8px;
+  --exit-scale: 0.96;
+  animation: apa-exit var(--dur-2) var(--ease-out) forwards;
+}
+
+/* ── one-shot emphasis ──────────────────────────────────────────────────── */
+
+@keyframes apa-shake {
+  20%,
+  60% {
+    translate: calc(-5px * var(--dir)) 0;
+  }
+  40%,
+  80% {
+    translate: calc(5px * var(--dir)) 0;
+  }
+}
+
+/* error: a shake. */
+.motion-error {
+  animation: apa-shake 360ms var(--ease-out);
+}
+
+/* ── progress and busy ──────────────────────────────────────────────────── */
+
+@keyframes apa-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes apa-shimmer {
+  to {
+    background-position: var(--shimmer-end, -200%) 0;
+  }
+}
+
+/* skeleton: a loading card. */
+.motion-skeleton {
+  --shimmer-end: -250%;
+  background: linear-gradient(
+      110deg,
+      var(--surface-muted) 30%,
+      var(--surface-raised) 50%,
+      var(--surface-muted) 70%
+    )
+    0 0 / 250% 100%;
+  animation: apa-shimmer 1.4s linear infinite;
+}
+
+/*
+ * spinner: whatever carries it turns, a ring or a glyph.
+ */
+.motion-spinner {
+  animation: apa-spin var(--spin-dur) linear infinite;
+}
+
+/* The ring around Stop, at 1s. */
+.motion-orbit {
+  animation: apa-spin 1s linear infinite;
+}
+
+/*
+ * generating: the prompt box while a run is in flight. A conic gradient edge turns around it,
+ * masked to a 1.5px ring that follows the box's radius. It lives in
+ * ::after, leaving ::before to .motion-hover.
+ */
+.motion-generating {
+  position: relative;
+}
+
+@keyframes apa-rotate-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+
+@keyframes apa-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.motion-generating::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0 55%,
+    var(--magic-start) 70%,
+    var(--accent) 82%,
+    var(--magic-end) 92%,
+    transparent
+  );
+  -webkit-mask:
+    linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation:
+    apa-rotate-angle 2.4s linear infinite,
+    apa-fade-in var(--dur-3) var(--ease-out);
+}
+
+@keyframes apa-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.5;
+    translate: 0 0;
+  }
+  40% {
+    opacity: 1;
+    translate: 0 -4px;
+  }
+}
+
+/* The three status dots bounce in turn. */
+.motion-dots > * {
+  animation: apa-bounce 1s ease-in-out infinite;
+}
+
+.motion-dots > :nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.motion-dots > :nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* rewrite: the prompt text shimmers while a helper rewrites it. */
+@keyframes apa-shimmer-text {
+  to {
+    background-position: -300% 0;
+  }
+}
+
+.motion-rewrite {
+  color: transparent;
+  background: linear-gradient(
+      90deg,
+      var(--fg-subtle) 0%,
+      var(--magic-start) 40%,
+      var(--magic-end) 60%,
+      var(--fg-subtle) 100%
+    )
+    0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: apa-shimmer-text 1.2s linear infinite;
+}
+
+/*
+ * Not on a scrolling text field: Chromium paints text clipped to its background at the field's
+ * unscrolled position, so a scrolled prompt editor would show its first lines while its
+ * scrollbar and caret sat further down. The field keeps the still picture reduced motion uses:
+ * its text turns --magic-text while the helper works (the composer editor is such a field).
+ */
+textarea.motion-rewrite {
+  color: var(--magic-text);
+  background: none;
+  animation: none;
+}
+
+/* drop-target: the drop icon floats. */
+@keyframes apa-float {
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+.motion-drop-icon {
+  animation: apa-float 1.6s ease-in-out infinite;
+}
+
+/*
+ * theme-change: the design, the mode or the theme changes inside a View Transition
+ * that `theme/theme-transition.ts` starts, and the new picture of the window is revealed as
+ * a circle growing from the control that was pressed. The script sets the circle's centre
+ * and radius, and `data-theme-transition` to `reveal` (or `fade`, with no control to grow
+ * from: the browser's own cross-fade, at this app's pace).
+ *
+ * No reduced-motion rule here: the script does not start the transition at all under that
+ * preference (motion.md §4.6), and these pseudo-elements exist only while one runs.
+ */
+html[data-theme-transition='reveal']::view-transition-old(root),
+html[data-theme-transition='reveal']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition='reveal']::view-transition-new(root) {
+  /* A whole window takes longer to cross than a panel: 1.4 x dur-4, about 530ms. */
+  animation: apa-theme-reveal calc(var(--dur-4) * 1.4) var(--ease-in-out);
+}
+
+html[data-theme-transition='fade']::view-transition-old(root),
+html[data-theme-transition='fade']::view-transition-new(root) {
+  animation-duration: var(--dur-3);
+}
+
+@keyframes apa-theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 0%));
+  }
+
+  to {
+    clip-path: circle(var(--theme-reveal-r, 150vmax) at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 0%));
+  }
+}
+
+/*
+ * Reduced motion, once and centrally, for every design and every animation in the app
+ * (motion.md §4). No other stylesheet in the app has a reduced-motion media rule.
+ *
+ * 1. Every duration token collapses to 0.01ms, which still fires transitionend and
+ *    animationend, and every motion amount becomes neutral: nothing shrinks, lifts, springs
+ *    or slides, while hover and press keep their colour change.
+ * 2. Every animation anywhere runs one near-instant cycle and every transition is near
+ *    instant, so hard-coded loops and literal durations stop too.
+ * 3. Every preset that animates resolves to no animation at all. An entrance then shows its
+ *    element in its resting pose, so nothing is left hidden, and a busy or live state shows
+ *    as a still picture: the spinner a static arc, the dots at rest, the conic edge static,
+ *    the caret visible, the rewritten text in --magic-text and the
+ *    skeleton a flat --surface-muted block.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html[data-design] {
+    --dur-1: 0.01ms;
+    --dur-2: 0.01ms;
+    --dur-3: 0.01ms;
+    --dur-4: 0.01ms;
+    --press-scale-button: 1;
+    --press-scale-icon: 1;
+    --press-scale-tool: 1;
+    --press-scale-chip: 1;
+    --press-scale-card: 1;
+    --press-scale-nav: 1;
+    --press-scale-send: 1;
+    --lift-chip: 0px;
+    --lift-card: 0px;
+    --lift-drop: 0px;
+    --swatch-hover-scale: 1;
+    --hover-scale-tile: 1;
+    --hover-tilt: 0deg;
+    --drawer-shift: 0px;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .motion-popover-in,
+  .motion-popover-in-above,
+  .motion-dialog-in,
+  .motion-scrim-in,
+  .motion-toast-in,
+  .motion-toast-out,
+  .motion-page-in,
+  .motion-item-in,
+  .motion-attachment-in,
+  .motion-status-in,
+  .motion-tooltip-in,
+  .motion-nav-marker,
+  .motion-error,
+  .motion-skeleton,
+  .motion-spinner,
+  .motion-orbit,
+  .motion-generating,
+  .motion-generating::after,
+  .motion-dots,
+  .motion-dots > *,
+  .motion-rewrite,
+  .motion-drop-icon {
+    animation: none !important;
+  }
+
+  .motion-skeleton {
+    background: var(--surface-muted) !important;
+  }
+
+  .motion-rewrite {
+    color: var(--magic-text) !important;
+    background: none !important;
+  }
+}

@@ -1,0 +1,455 @@
+/*
+ * Built-in AI · Text's model window: its cards and what is its own. Its frame, its list, its
+ * filters and its tabs are the Studio Library's (`slib-*`, studio-library.css). Drawn from the kit and the contract tokens
+ * only (one paint in every design; colours, type, radii and shadows follow the design through the tokens), laid out
+ * with logical properties on the one spacing scale.
+ */
+
+.lem {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.lem-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.lem-toolbar-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.lem-note {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.lem-hint {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.lem-error {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.lem-callout {
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.lem-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-block: var(--sp-6);
+  justify-content: center;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+}
+
+.lem-problem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+}
+
+.lem-problem > p {
+  margin: 0;
+}
+
+.lem-group {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.lem-group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-block-start: var(--sp-2);
+  color: var(--fg-subtle);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.lem-group-count {
+  color: var(--fg-subtle);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+}
+
+.lem-list {
+  display: grid;
+  align-items: start;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  list-style: none;
+}
+
+.lem-row {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-block: var(--sp-3);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.lem-row[data-chosen='true'] {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.lem-row[data-state='downloading'] {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.lem-row-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.lem-name {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  overflow-wrap: anywhere;
+}
+
+.lem-description {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.lem-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lem-facts > li {
+  padding-block: 2px;
+  padding-inline: var(--sp-2);
+  border-radius: var(--r-sm);
+  background-color: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg-muted);
+  font-size: var(--fs-2xs);
+  white-space: nowrap;
+}
+
+.lem-facts > li.lem-capability {
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--accent-text);
+}
+
+.lem-note:empty {
+  display: none;
+}
+
+.lem-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.lem-actions:empty {
+  display: none;
+}
+
+.lem-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding-block-start: var(--sp-2);
+  border-block-start: 1px solid var(--line);
+}
+
+/* The user's own files and the folders they are read from. */
+
+.lem-own-file-name {
+  overflow-wrap: anywhere;
+}
+
+.lem-own-folders {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.lem-own-folders-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.lem-own-folders-title {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.lem-own-folder-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lem-own-folder {
+  display: flex;
+  min-inline-size: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-3);
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+}
+
+.lem-own-folder[data-state='gone'],
+.lem-own-folder[data-state='unreadable'] {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.lem-own-folder-text {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.lem-own-folder-label {
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+
+.lem-own-folder-where {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  overflow-wrap: anywhere;
+}
+
+.lem-own-problems {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.lem-own-problem-file {
+  color: var(--fg);
+  font-weight: var(--fw-medium);
+  overflow-wrap: anywhere;
+}
+
+/* The search of Hugging Face. */
+
+.lem-hub-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.lem-hub-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  flex: 1 1 260px;
+}
+
+.lem-hub-field > .kit-field-wrap {
+  flex: 1 1 auto;
+}
+
+.lem-hub-field input[type='search'] {
+  padding-inline-end: var(--sp-8);
+}
+
+.lem-hub-field input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.lem-hub-field > .lem-hub-clear {
+  position: absolute;
+  inset-inline-end: var(--sp-1);
+}
+
+.lem-hub-sort {
+  flex: 0 1 180px;
+}
+
+.lem-hub-title {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* The window's own parts beside the Library's. */
+
+/* Without the search box, Close still stands at the end of the head. */
+.lem-head-space {
+  flex: 1 1 auto;
+}
+
+.lem-notice {
+  margin-inline: var(--sp-4);
+  margin-block-end: var(--sp-2);
+}
+
+.lem-computer-groups > .lem-notice {
+  margin: 0;
+}
+
+.lem-list-tools {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.lem-sort {
+  inline-size: 168px;
+}
+
+.lem-list-foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-4) var(--sp-3);
+  border-block-start: 1px solid var(--line);
+}
+
+/* A model's page is its card, with nothing drawn around it: the page is its frame. */
+.lem-page-card {
+  max-inline-size: 760px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lem-page-card > .lem-row {
+  gap: var(--sp-3);
+  padding: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.lem-page-card .lem-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+.lem-page-card .lem-description {
+  font-size: var(--fs-sm);
+}
+
+.lem-page-notes {
+  display: flex;
+  max-inline-size: 760px;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-4);
+  padding-block-start: var(--sp-4);
+  border-block-start: 1px solid var(--line);
+}
+
+.lem-fit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.lem-computer-none {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.lem-computer-groups {
+  margin-block-start: 0;
+}
+
+.lem-computer-groups .lem-group-title {
+  padding-block-start: 0;
+}
+
+.lem-unread {
+  margin: var(--sp-4);
+}

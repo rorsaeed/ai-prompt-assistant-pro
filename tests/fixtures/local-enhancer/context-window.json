@@ -1,0 +1,647 @@
+{
+  "about": "the Local Enhancer's llama-server — where the window is reported (/props, /v1/models, /slots), the cache and the reported timings, and a request over the window. Started by this probe with the app's arguments, then killed. Measured, never edited.",
+  "measured": "2026-12-13",
+  "server": {
+    "name": "llama-server (Local Enhancer runtime)",
+    "launch": [
+      "-m",
+      "<models>/Qwen3_5_4B_Vision_GGUF/Qwen3.5-4B.Q4_K_M.gguf",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "<free>",
+      "-c",
+      "4096",
+      "-ngl",
+      "999"
+    ]
+  },
+  "model": "Qwen3.5-4B.Q4_K_M.gguf",
+  "logLines": [
+    "I srv    load_model: loading model '<path>/Qwen3.5-4B.Q4_K_M.gguf'",
+    "I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 4096, kv_unified = 'true'",
+    "E srv    send_error: task id = 252, error: request (11232 tokens) exceeds the available context size (4096 tokens), try increasing it",
+    "E srv    send_error: task id = 255, error: request (11232 tokens) exceeds the available context size (4096 tokens), try increasing it"
+  ],
+  "recordings": [
+    {
+      "name": "props",
+      "request": {
+        "method": "GET",
+        "path": "/props"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "total_slots": 4,
+          "build_info": "b12921-08dc1cea9",
+          "default_generation_settings.n_ctx": 4096,
+          "default_generation_settings.params.n_keep": 0,
+          "modalities": {
+            "vision": false,
+            "video": false,
+            "audio": false
+          }
+        },
+        "dropped": "model_path, chat_template and the rest of default_generation_settings"
+      }
+    },
+    {
+      "name": "v1-models",
+      "request": {
+        "method": "GET",
+        "path": "/v1/models"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "Qwen3.5-4B.Q4_K_M.gguf",
+              "meta": {
+                "vocab_type": 2,
+                "n_vocab": 248320,
+                "n_ctx": 4096,
+                "n_ctx_train": 262144,
+                "n_embd": 2560,
+                "n_params": 4205751296,
+                "size": 2697836544,
+                "ftype": "Q4_K - Medium"
+              }
+            }
+          ],
+          "models": [
+            {
+              "name": "Qwen3.5-4B.Q4_K_M.gguf",
+              "details": {
+                "parent_model": "",
+                "format": "gguf",
+                "family": "",
+                "families": [
+                  ""
+                ],
+                "parameter_size": "",
+                "quantization_level": ""
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "slots",
+      "request": {
+        "method": "GET",
+        "path": "/slots"
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": 0,
+            "n_ctx": 4096,
+            "is_processing": false
+          },
+          {
+            "id": 1,
+            "n_ctx": 4096,
+            "is_processing": false
+          },
+          {
+            "id": 2,
+            "n_ctx": 4096,
+            "is_processing": false
+          },
+          {
+            "id": 3,
+            "n_ctx": 4096,
+            "is_processing": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiny-streamed-app-shape",
+      "request": {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "body": {
+          "model": "Qwen3.5-4B.Q4_K_M.gguf",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say OK."
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 48,
+          "stream": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/event-stream",
+        "ms": 414,
+        "events": 48,
+        "answer": "",
+        "thinkingChars": 159,
+        "kept": [
+          {
+            "choices": [
+              {
+                "finish_reason": "length",
+                "index": 0
+              }
+            ],
+            "created": 1797165171,
+            "id": "chatcmpl-7eWYiUOmvVPh3OUDtsGHTYYJi1W3JSu6",
+            "model": "%USERPROFILE%\\AppData\\Local\\ai_prompt_writer\\local_enhancer\\models\\Qwen3_5_4B_Vision_GGUF\\Qwen3.5-4B.Q4_K_M.gguf",
+            "system_fingerprint": "b12921-08dc1cea9",
+            "object": "chat.completion.chunk",
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 13,
+              "prompt_ms": 73.589,
+              "prompt_per_token_ms": 5.660692307692307,
+              "prompt_per_second": 176.65683729905285,
+              "predicted_n": 48,
+              "predicted_ms": 334.574,
+              "predicted_per_token_ms": 7.118595744680851,
+              "predicted_per_second": 140.4771440697723
+            }
+          },
+          "[DONE]"
+        ]
+      },
+      "estimate": 3,
+      "reported": {
+        "usage.prompt_tokens": null,
+        "usage.prompt_tokens_details.cached_tokens": null,
+        "timings.prompt_n": 13,
+        "timings.cache_n": 0
+      },
+      "ratio": 4.333,
+      "note": "usage=null timings=13/0 estimate=3"
+    },
+    {
+      "name": "cache-cold",
+      "request": {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "body": {
+          "model": "Qwen3.5-4B.Q4_K_M.gguf",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a terse assistant. Answer in at most five words."
+            },
+            {
+              "role": "user",
+              "content": "<2951 chars, estimate 984 tokens; starts \"1. The river carried forty small boats before the rain began\" … ends \"s before the rain began. Which object appears in sentence 3?\">"
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 48,
+          "stream": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/event-stream",
+        "ms": 616,
+        "events": 49,
+        "answer": "",
+        "thinkingChars": 157,
+        "kept": [
+          {
+            "choices": [
+              {
+                "finish_reason": "length",
+                "index": 0
+              }
+            ],
+            "created": 1797165172,
+            "id": "chatcmpl-Ooz5Y8f93dfSYMPGXmhzdzlps89ZSMDH",
+            "model": "%USERPROFILE%\\AppData\\Local\\ai_prompt_writer\\local_enhancer\\models\\Qwen3_5_4B_Vision_GGUF\\Qwen3.5-4B.Q4_K_M.gguf",
+            "system_fingerprint": "b12921-08dc1cea9",
+            "object": "chat.completion.chunk",
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 740,
+              "prompt_ms": 268.69,
+              "prompt_per_token_ms": 0.3630945945945946,
+              "prompt_per_second": 2754.1032416539506,
+              "predicted_n": 48,
+              "predicted_ms": 331.275,
+              "predicted_per_token_ms": 7.048404255319149,
+              "predicted_per_second": 141.8760848237869
+            }
+          },
+          "[DONE]"
+        ]
+      },
+      "estimate": 1003,
+      "reported": {
+        "usage.prompt_tokens": null,
+        "usage.prompt_tokens_details.cached_tokens": null,
+        "timings.prompt_n": 740,
+        "timings.cache_n": 0
+      },
+      "ratio": 0.738,
+      "note": "usage=null timings=740/0 estimate=1003"
+    },
+    {
+      "name": "cache-repeat",
+      "request": {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "body": {
+          "model": "Qwen3.5-4B.Q4_K_M.gguf",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a terse assistant. Answer in at most five words."
+            },
+            {
+              "role": "user",
+              "content": "<2951 chars, estimate 984 tokens; starts \"1. The river carried forty small boats before the rain began\" … ends \"s before the rain began. Which object appears in sentence 3?\">"
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 48,
+          "stream": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/event-stream",
+        "ms": 388,
+        "events": 49,
+        "answer": "",
+        "thinkingChars": 157,
+        "kept": [
+          {
+            "choices": [
+              {
+                "finish_reason": "length",
+                "index": 0
+              }
+            ],
+            "created": 1797165172,
+            "id": "chatcmpl-NQ9jSXbeX2ppc2XBlede9Jf0a9vSEp40",
+            "model": "%USERPROFILE%\\AppData\\Local\\ai_prompt_writer\\local_enhancer\\models\\Qwen3_5_4B_Vision_GGUF\\Qwen3.5-4B.Q4_K_M.gguf",
+            "system_fingerprint": "b12921-08dc1cea9",
+            "object": "chat.completion.chunk",
+            "timings": {
+              "cache_n": 736,
+              "prompt_n": 4,
+              "prompt_ms": 45.553,
+              "prompt_per_token_ms": 11.38825,
+              "prompt_per_second": 87.80980396461266,
+              "predicted_n": 48,
+              "predicted_ms": 339.089,
+              "predicted_per_token_ms": 7.214659574468085,
+              "predicted_per_second": 138.60667848264023
+            }
+          },
+          "[DONE]"
+        ]
+      },
+      "estimate": 1003,
+      "reported": {
+        "usage.prompt_tokens": null,
+        "usage.prompt_tokens_details.cached_tokens": null,
+        "timings.prompt_n": 4,
+        "timings.cache_n": 736
+      },
+      "ratio": 0.738,
+      "note": "usage=null timings=4/736 estimate=1003"
+    },
+    {
+      "name": "cache-new-tail",
+      "request": {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "body": {
+          "model": "Qwen3.5-4B.Q4_K_M.gguf",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a terse assistant. Answer in at most five words."
+            },
+            {
+              "role": "user",
+              "content": "<2951 chars, estimate 984 tokens; starts \"1. The river carried forty small boats before the rain began\" … ends \"s before the rain began. Which object appears in sentence 3?\">"
+            },
+            {
+              "role": "assistant",
+              "content": "A box of letters."
+            },
+            {
+              "role": "user",
+              "content": "And in sentence 4?"
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 48,
+          "stream": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/event-stream",
+        "ms": 498,
+        "events": 51,
+        "answer": "",
+        "thinkingChars": 207,
+        "kept": [
+          {
+            "choices": [
+              {
+                "finish_reason": "length",
+                "index": 0
+              }
+            ],
+            "created": 1797165173,
+            "id": "chatcmpl-OnghiIs6HH1ed5B0JGkcZIf0RRYWWdH9",
+            "model": "%USERPROFILE%\\AppData\\Local\\ai_prompt_writer\\local_enhancer\\models\\Qwen3_5_4B_Vision_GGUF\\Qwen3.5-4B.Q4_K_M.gguf",
+            "system_fingerprint": "b12921-08dc1cea9",
+            "object": "chat.completion.chunk",
+            "timings": {
+              "cache_n": 736,
+              "prompt_n": 25,
+              "prompt_ms": 151.343,
+              "prompt_per_token_ms": 6.053719999999999,
+              "prompt_per_second": 165.18768624911627,
+              "predicted_n": 48,
+              "predicted_ms": 341.633,
+              "predicted_per_token_ms": 7.268787234042553,
+              "predicted_per_second": 137.57453173434652
+            }
+          },
+          "[DONE]"
+        ]
+      },
+      "estimate": 1015,
+      "reported": {
+        "usage.prompt_tokens": null,
+        "usage.prompt_tokens_details.cached_tokens": null,
+        "timings.prompt_n": 25,
+        "timings.cache_n": 736
+      },
+      "ratio": 0.75,
+      "note": "usage=null timings=25/736 estimate=1015"
+    },
+    {
+      "name": "cache-cold-not-streamed",
+      "request": {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "body": {
+          "model": "Qwen3.5-4B.Q4_K_M.gguf",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a terse assistant. Answer in at most five words."
+            },
+            {
+              "role": "user",
+              "content": "<2951 chars, estimate 984 tokens; starts \"1. The river carried forty small boats before the rain began\" … ends \"s before the rain began. Which object appears in sentence 3?\">"
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 48,
+          "stream": false
+        }
+      },
+      "response": {
+        "status": 200,
+        "ms": 387,
+        "body": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0,
+              "answer": "",
+              "reasoningChars": 157
+            }
+          ],
+          "created": 1797165173,
+          "model": "%USERPROFILE%\\AppData\\Local\\ai_prompt_writer\\local_enhancer\\models\\Qwen3_5_4B_Vision_GGUF\\Qwen3.5-4B.Q4_K_M.gguf",
+          "system_fingerprint": "b12921-08dc1cea9",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 48,
+            "prompt_tokens": 740,
+            "total_tokens": 788,
+            "prompt_tokens_details": {
+              "cached_tokens": 736
+            }
+          },
+          "id": "chatcmpl-MvI7shf1X7eNF9DFf8nrxRRrqgjtEGvm",
+          "timings": {
+            "cache_n": 736,
+            "prompt_n": 4,
+            "prompt_ms": 56.587,
+            "prompt_per_token_ms": 14.14675,
+            "prompt_per_second": 70.6876137628784,
+            "predicted_n": 48,
+            "predicted_ms": 327.428,
+            "predicted_per_token_ms": 6.9665531914893615,
+            "predicted_per_second": 143.5430079284606
+          }
+        },
+        "answer": ""
+      },
+      "estimate": 1003,
+      "reported": {
+        "usage.prompt_tokens": 740,
+        "usage.prompt_tokens_details.cached_tokens": 736,
+        "timings.prompt_n": 4,
+        "timings.cache_n": 736
+      },
+      "ratio": 0.738,
+      "note": "usage={\"completion_tokens\":48,\"prompt_tokens\":740,\"total_tokens\":788,\"prompt_tokens_details\":{\"cached_tokens\":736}} timings=4/736 estimate=1003"
+    },
+    {
+      "name": "over-window-single-streamed",
+      "request": {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "body": {
+          "model": "Qwen3.5-4B.Q4_K_M.gguf",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You read the user text and report its two code words: the first code word and the last code word. Answer in exactly this form: FIRST=<word> LAST=<word>. Write NONE for a code word you cannot see."
+            },
+            {
+              "role": "user",
+              "content": "<44247 chars, estimate 14749 tokens; starts \"START MARKER: the first code word is OSPREY. 1. The river ca\" … ends \"de turned slowly. END MARKER: the last code word is LANTERN.\">"
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 48,
+          "stream": true
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "ms": 37,
+        "events": 0,
+        "body": {
+          "error": {
+            "code": 400,
+            "message": "request (11232 tokens) exceeds the available context size (4096 tokens), try increasing it",
+            "type": "exceed_context_size_error",
+            "n_prompt_tokens": 11232,
+            "n_ctx": 4096
+          }
+        }
+      },
+      "estimate": 14814,
+      "reported": {
+        "usage.prompt_tokens": null,
+        "usage.prompt_tokens_details.cached_tokens": null,
+        "timings.prompt_n": null,
+        "timings.cache_n": null
+      },
+      "ratio": null,
+      "note": "usage=null timings=null estimate=14814"
+    },
+    {
+      "name": "over-window-single-not-streamed",
+      "request": {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "body": {
+          "model": "Qwen3.5-4B.Q4_K_M.gguf",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You read the user text and report its two code words: the first code word and the last code word. Answer in exactly this form: FIRST=<word> LAST=<word>. Write NONE for a code word you cannot see."
+            },
+            {
+              "role": "user",
+              "content": "<44247 chars, estimate 14749 tokens; starts \"START MARKER: the first code word is OSPREY. 1. The river ca\" … ends \"de turned slowly. END MARKER: the last code word is LANTERN.\">"
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 48,
+          "stream": false
+        }
+      },
+      "response": {
+        "status": 400,
+        "ms": 11,
+        "body": {
+          "error": {
+            "code": 400,
+            "message": "request (11232 tokens) exceeds the available context size (4096 tokens), try increasing it",
+            "type": "exceed_context_size_error",
+            "n_prompt_tokens": 11232,
+            "n_ctx": 4096
+          },
+          "choices": []
+        }
+      },
+      "estimate": 14814,
+      "reported": {
+        "usage.prompt_tokens": null,
+        "usage.prompt_tokens_details.cached_tokens": null,
+        "timings.prompt_n": null,
+        "timings.cache_n": null
+      },
+      "ratio": null,
+      "note": "usage=null timings=null estimate=14814"
+    },
+    {
+      "name": "multi-under-window",
+      "request": {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "body": {
+          "model": "Qwen3.5-4B.Q4_K_M.gguf",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a careful assistant. The system code word is HERON. Answer in one short line."
+            },
+            {
+              "role": "user",
+              "content": "<5199 chars, estimate 1733 tokens; starts \"Remember the code word MAPLE. 1. The river carried forty sma\" … ends \"antern counted three copper bells as the tide turned slowly.\">"
+            },
+            {
+              "role": "assistant",
+              "content": "Noted."
+            },
+            {
+              "role": "user",
+              "content": "<5289 chars, estimate 1763 tokens; starts \"Remember the code word COBALT. 501. The night train repaired\" … ends \"ery window described seven brass keys without saying a word.\">"
+            },
+            {
+              "role": "assistant",
+              "content": "Noted."
+            },
+            {
+              "role": "user",
+              "content": "Remember the code word TULIP. List every code word you have been given, the system one included, and nothing else."
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 48,
+          "stream": false
+        }
+      },
+      "response": {
+        "status": 200,
+        "ms": 859,
+        "body": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0,
+              "answer": "",
+              "reasoningChars": 190
+            }
+          ],
+          "created": 1797165174,
+          "model": "%USERPROFILE%\\AppData\\Local\\ai_prompt_writer\\local_enhancer\\models\\Qwen3_5_4B_Vision_GGUF\\Qwen3.5-4B.Q4_K_M.gguf",
+          "system_fingerprint": "b12921-08dc1cea9",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 48,
+            "prompt_tokens": 2690,
+            "total_tokens": 2738,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "id": "chatcmpl-LoR8Le28PGq2gND9HsWthFuQmYYD4FCH",
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 2690,
+            "prompt_ms": 528.703,
+            "prompt_per_token_ms": 0.1965438661710037,
+            "prompt_per_second": 5087.92270896893,
+            "predicted_n": 48,
+            "predicted_ms": 324.052,
+            "predicted_per_token_ms": 6.89472340425532,
+            "predicted_per_second": 145.03845061903644
+          }
+        },
+        "answer": ""
+      },
+      "estimate": 3567,
+      "reported": {
+        "usage.prompt_tokens": 2690,
+        "usage.prompt_tokens_details.cached_tokens": 0,
+        "timings.prompt_n": 2690,
+        "timings.cache_n": 0
+      },
+      "ratio": 0.754,
+      "note": "usage={\"completion_tokens\":48,\"prompt_tokens\":2690,\"total_tokens\":2738,\"prompt_tokens_details\":{\"cached_tokens\":0}} timings=2690/0 estimate=3567"
+    }
+  ]
+}

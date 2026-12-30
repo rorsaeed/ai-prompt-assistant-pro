@@ -1,0 +1,273 @@
+/*
+ * The static design tokens: type, spacing, radius, motion,
+ * layout, z-index and the composites, per design (and per mode for the
+ * composites), as the measurements
+ *
+ * Written by hand from design-static-tokens.ts (STATIC_TOKENS and
+ * SKIN_STATIC_OVERRIDES) and design-token-data.ts (COMPOSITE_TEMPLATES and
+ * SKIN_COMPOSITE_TEMPLATES); design-static-tokens.test.ts proves this file
+ * declares exactly those values. Change the TypeScript and this file together.
+ *
+ * Colour tokens are not here: ThemeProvider resolves them in TypeScript and
+ * sets them inline on <html>, so JavaScript reads the same concrete colours.
+ * The composites' colours are var references to those inline tokens, or
+ * fixed shadow ink.
+ */
+
+html[data-design='signal'] {
+  /* Type */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", "Noto Sans", "Noto Sans Arabic", Tahoma, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", "Noto Sans Arabic", Tahoma, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", "JetBrains Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 15px;
+  --fs-xl: 18px;
+  --fs-2xl: 24px;
+  --fs-3xl: 34px;
+  --lh-tight: 1.2;
+  --lh-ui: 1.4;
+  --lh-read: 1.62;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Spacing */
+  --sp-px: 1px;
+  --sp-0h: 2px;
+  --sp-1: 4px;
+  --sp-1h: 6px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* Radius */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-2xl: 22px;
+  --r-full: 999px;
+
+  /* Motion — Workbench's in every design */
+  --dur-1: 90ms;
+  --dur-2: 160ms;
+  --dur-3: 240ms;
+  --dur-4: 380ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* Layout and z-index */
+  --titlebar-h: 44px;
+  --nav-w: 264px;
+  --nav-rail-w: 56px;
+  --history-w: 264px;
+  --inspector-w: 328px;
+  --content-gutter: 8px;
+  --reading-w: 820px;
+  --reading-w-wide: 980px;
+  --control-h-sm: 26px;
+  --control-h: 32px;
+  --control-h-lg: 40px;
+  --z-panel: 20;
+  --z-overlay: 40;
+  --z-popover: 60;
+  --z-toast: 80;
+}
+
+html[data-design='workbench'] {
+  /* Type */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Arabic", Tahoma, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 19px;
+  --fs-2xl: 24px;
+  --fs-3xl: 32px;
+  --lh-tight: 1.2;
+  --lh-ui: 1.35;
+  --lh-read: 1.55;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Spacing */
+  --sp-px: 1px;
+  --sp-0h: 2px;
+  --sp-1: 4px;
+  --sp-1h: 6px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* Radius */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-2xl: 22px;
+  --r-full: 999px;
+
+  /* Motion — Workbench's in every design */
+  --dur-1: 90ms;
+  --dur-2: 160ms;
+  --dur-3: 240ms;
+  --dur-4: 380ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* Layout and z-index */
+  --titlebar-h: 42px;
+  --nav-w: 216px;
+  --nav-rail-w: 60px;
+  --history-w: 276px;
+  --inspector-w: 328px;
+  --content-gutter: 8px;
+  --reading-w: 860px;
+  --reading-w-wide: 1040px;
+  --control-h-sm: 28px;
+  --control-h: 32px;
+  --control-h-lg: 40px;
+  --z-panel: 20;
+  --z-overlay: 40;
+  --z-popover: 60;
+  --z-toast: 80;
+}
+
+/*
+ * The Stitch skin: the restored Flutter look over Signal's structure.
+ * Only what it changes; SKIN_STATIC_OVERRIDES in design-static-tokens.ts is the
+ * typed copy.
+ */
+html[data-design][data-skin='stitch'] {
+  --font-ui: "Segoe UI Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Arabic", Tahoma, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", Tahoma, sans-serif;
+  --font-mono: Consolas, "Cascadia Code", "Cascadia Mono", ui-monospace, Menlo, monospace;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-2xl: 24px;
+}
+
+/* Horizontal motion is multiplied by --dir (tokens.md §3.4). */
+:root {
+  --dir: 1;
+}
+
+[dir='rtl'] {
+  --dir: -1;
+}
+
+/* Composites, per design and mode. */
+html[data-design='signal'][data-theme='dark'] {
+  --shadow-1: rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.3) 0px 1px 2px 0px;
+  --shadow-2: var(--line-strong) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 12px 32px -8px, rgba(0, 0, 0, 0.4) 0px 4px 10px -4px;
+  --shadow-3: var(--line-strong) 0px 0px 0px 1px, rgba(0, 0, 0, 0.7) 0px 32px 80px -16px, rgba(0, 0, 0, 0.5) 0px 12px 28px -12px;
+  --shadow-dock: var(--line-strong) 0px 0px 0px 1px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.65) 0px 18px 48px -18px, rgba(0, 0, 0, 0.4) 0px 6px 16px -8px;
+  --shadow-card: var(--line) 0px 0px 0px 1px, rgba(255, 255, 255, 0.03) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.5) 0px 8px 28px -18px;
+  --focus-halo: var(--accent-line) 0px 0px 0px 1px inset, var(--accent-soft) 0px 0px 0px 3px;
+  --magic-gradient: linear-gradient(135deg, var(--magic-start), var(--magic-end));
+  --app-backdrop: radial-gradient(900px 420px at 0% 0%, var(--glow-start), transparent 70%), radial-gradient(700px 380px at 100% 100%, var(--glow-end), transparent 70%), var(--surface-app);
+}
+
+html[data-design='signal'][data-theme='light'] {
+  --shadow-1: rgba(18, 22, 31, 0.06) 0px 1px 2px 0px;
+  --shadow-2: var(--line) 0px 0px 0px 1px, rgba(15, 22, 36, 0.2) 0px 14px 36px -10px, rgba(15, 22, 36, 0.1) 0px 4px 10px -4px;
+  --shadow-3: var(--line) 0px 0px 0px 1px, rgba(15, 22, 36, 0.32) 0px 36px 90px -20px, rgba(15, 22, 36, 0.16) 0px 12px 28px -12px;
+  --shadow-dock: var(--line-strong) 0px 0px 0px 1px, rgba(15, 22, 36, 0.24) 0px 20px 48px -20px, rgba(15, 22, 36, 0.1) 0px 6px 14px -8px;
+  --shadow-card: var(--line) 0px 0px 0px 1px, rgba(255, 255, 255, 0.03) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.5) 0px 8px 28px -18px;
+  --focus-halo: var(--accent-line) 0px 0px 0px 1px inset, var(--accent-soft) 0px 0px 0px 3px;
+  --magic-gradient: linear-gradient(135deg, var(--magic-start), var(--magic-end));
+  --app-backdrop: radial-gradient(900px 420px at 0% 0%, var(--glow-start), transparent 70%), radial-gradient(700px 380px at 100% 100%, var(--glow-end), transparent 70%), var(--surface-app);
+}
+
+html[data-design='workbench'][data-theme='dark'] {
+  --shadow-1: rgba(0, 0, 0, 0.4) 0px 1px 2px 0px;
+  --shadow-2: rgba(0, 0, 0, 0.55) 0px 8px 20px -6px, rgba(0, 0, 0, 0.3) 0px 2px 4px 0px;
+  --shadow-3: rgba(0, 0, 0, 0.7) 0px 28px 64px -12px, rgba(0, 0, 0, 0.35) 0px 8px 20px 0px;
+  --shadow-dock: var(--line-strong) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 8px 20px -6px, rgba(0, 0, 0, 0.3) 0px 2px 4px 0px;
+  --shadow-card: rgba(0, 0, 0, 0.4) 0px 1px 2px 0px;
+  --focus-halo: var(--accent-soft) 0px 0px 0px 3px;
+  --magic-gradient: linear-gradient(135deg, var(--magic-start), var(--magic-end));
+  --app-backdrop: radial-gradient(1100px 520px at 20% -10%, var(--glow-start), transparent 60%), radial-gradient(900px 480px at 100% 0%, var(--glow-end), transparent 60%), var(--surface-app);
+}
+
+html[data-design='workbench'][data-theme='light'] {
+  --shadow-1: rgba(16, 17, 20, 0.06) 0px 1px 2px 0px, rgba(16, 17, 20, 0.03) 0px 1px 1px 0px;
+  --shadow-2: rgba(16, 17, 20, 0.08) 0px 6px 16px -4px, rgba(16, 17, 20, 0.04) 0px 2px 4px 0px;
+  --shadow-3: rgba(16, 17, 20, 0.22) 0px 24px 56px -12px, rgba(16, 17, 20, 0.06) 0px 6px 16px 0px;
+  --shadow-dock: var(--line-strong) 0px 0px 0px 1px, rgba(16, 17, 20, 0.08) 0px 6px 16px -4px, rgba(16, 17, 20, 0.04) 0px 2px 4px 0px;
+  --shadow-card: rgba(16, 17, 20, 0.06) 0px 1px 2px 0px, rgba(16, 17, 20, 0.03) 0px 1px 1px 0px;
+  --focus-halo: var(--accent-soft) 0px 0px 0px 3px;
+  --magic-gradient: linear-gradient(135deg, var(--magic-start), var(--magic-end));
+  --app-backdrop: radial-gradient(1100px 520px at 20% -10%, var(--glow-start), transparent 60%), radial-gradient(900px 480px at 100% 0%, var(--glow-end), transparent 60%), var(--surface-app);
+}
+
+html[data-design][data-skin='stitch'][data-theme='dark'] {
+  --shadow-1: rgba(0, 0, 0, 0.24) 0px 1px 4px 0px;
+  --shadow-2: var(--line) 0px 0px 0px 1px, rgba(0, 0, 0, 0.4) 0px 8px 24px -6px;
+  --shadow-3: var(--line) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 24px 64px -16px;
+  --shadow-dock: var(--line-strong) 0px 0px 0px 1px, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.55) 0px 18px 48px -18px, rgba(0, 0, 0, 0.32) 0px 6px 16px -8px;
+  --shadow-card: var(--line) 0px 0px 0px 1px, rgba(0, 0, 0, 0.28) 0px 2px 8px 0px;
+  --focus-halo: var(--accent-line) 0px 0px 0px 1px inset, var(--accent-soft) 0px 0px 0px 3px;
+  --magic-gradient: linear-gradient(135deg, var(--magic-start), var(--magic-end));
+  --app-backdrop: linear-gradient(to bottom right, var(--glow-start), var(--glow-end));
+}
+
+html[data-design][data-skin='stitch'][data-theme='light'] {
+  --shadow-1: rgba(0, 0, 0, 0.04) 0px 1px 4px 0px;
+  --shadow-2: var(--line) 0px 0px 0px 1px, rgba(0, 0, 0, 0.08) 0px 2px 8px 0px;
+  --shadow-3: var(--line) 0px 0px 0px 1px, rgba(0, 0, 0, 0.16) 0px 24px 64px -16px;
+  --shadow-dock: var(--line-strong) 0px 0px 0px 1px, rgba(15, 22, 36, 0.18) 0px 20px 48px -20px, rgba(15, 22, 36, 0.08) 0px 6px 14px -8px;
+  --shadow-card: var(--line) 0px 0px 0px 1px, rgba(0, 0, 0, 0.04) 0px 1px 4px 0px;
+  --focus-halo: var(--accent-line) 0px 0px 0px 1px inset, var(--accent-soft) 0px 0px 0px 3px;
+  --magic-gradient: linear-gradient(135deg, var(--magic-start), var(--magic-end));
+  --app-backdrop: linear-gradient(to bottom right, var(--glow-start), var(--glow-end));
+}
+
+/*
+ * The document body's type. Signal sets 13px at its UI leading and
+ * turns on the stylistic set its prototype asks for;
+ * Workbench's body is 14px at its reading leading.
+ */
+html[data-design='signal'] body {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+html[data-design='workbench'] body {
+  font-size: var(--fs-md);
+  line-height: var(--lh-read);
+}
+
+/*
+ * Reduced motion collapses the --dur-* tokens above and turns every motion preset off,
+ * in one place: the reduced-motion media block at the end of theme/motion.css, which
+ * main.tsx loads after this file so its overrides win.
+ */
