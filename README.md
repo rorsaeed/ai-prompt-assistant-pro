@@ -34,8 +34,8 @@ have: a local model, a cloud provider with your own key, or the free route.
 ## Only in the release version
 
 The release version is the full app, **AI Prompt Assistant**. It has everything above, and the features below. Their code is
-not in this repository. The new release version is not published yet: versions 1.0 to 1.5 under Releases are the earlier
-program.
+not in this repository. Download it from [Releases](https://github.com/rorsaeed/ai-prompt-assistant-pro/releases/latest):
+version 1.6.0 or later. Versions 1.0 to 1.5 there are the earlier program.
 
 ### Agent mode in Chat
 
